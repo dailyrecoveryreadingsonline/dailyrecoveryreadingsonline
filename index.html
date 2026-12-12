@@ -553,6 +553,8 @@
     <section aria-label="Contact Us" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7 space-y-4">
       <div class="space-y-1.5">
         <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Contact Us</h3>
+      </div>
+
       <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -666,9 +668,10 @@
     // 1. CONFIGURATION, CONSTANTS & STATE
     // =========================================================================
     const AA_SOURCE_URL = 'https://www.aahappyhour.com/aa-daily-readings/';
+    const RECOVERY_READINGS_URL = 'https://www.recoveryreadings.com/';
     const JFT_SOURCE_URL = 'https://jft.na.org/';
-    const CACHE_PREFIX = 'recovery_readings_cache_v21_';
-    const OVERRIDE_PREFIX = 'recovery_readings_override_v21_';
+    const CACHE_PREFIX = 'recovery_readings_cache_v26_';
+    const OVERRIDE_PREFIX = 'recovery_readings_override_v26_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const VISITOR_NAMESPACE = 'dailyrecoveryreadings-online-v2';
@@ -704,6 +707,7 @@
 
     let activeJournalDateKey = activeDateKey;
     let expandedSavedNoteDates = new Set();
+    let appInitialized = false;
 
     // =========================================================================
     // 2. DATE HELPERS & MIDNIGHT ROLLOVER
@@ -717,8 +721,8 @@
     }
 
     function formatDateKeyLong(dateKey) {
-      const [y, m, d] = dateKey.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
+      const [y, m, d] = String(dateKey || getTodayDateKey()).split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
       return dt.toLocaleDateString('en-US', {
         weekday: 'long',
         month: 'long',
@@ -758,7 +762,9 @@
       const allowed = ['light', 'sepia', 'dark'];
       const chosen = allowed.includes(theme) ? theme : 'light';
       document.documentElement.setAttribute('data-theme', chosen);
-      document.body.setAttribute('data-theme', chosen);
+      if (document.body) {
+        document.body.setAttribute('data-theme', chosen);
+      }
       try {
         localStorage.setItem(THEME_PREF_KEY, chosen);
         localStorage.setItem('recovery_theme', chosen);
@@ -780,8 +786,10 @@
 
     function adjustFontSize(delta) {
       currentFontScale = Math.min(3, Math.max(0, currentFontScale + delta));
-      document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
-      document.body.classList.add(`reading-scale-${currentFontScale}`);
+      if (document.body) {
+        document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
+        document.body.classList.add(`reading-scale-${currentFontScale}`);
+      }
       try {
         localStorage.setItem('recovery_font_scale_v1', String(currentFontScale));
       } catch (e) {}
@@ -920,12 +928,17 @@
       } catch (e) {}
     }
 
-    function cleanRawLine(line, cardKey) {
-      let s = String(line || '')
+    function stripMarkdownLinksAndSyntax(str) {
+      return String(str || '')
         .replace(/\u00A0/g, ' ')
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
         .replace(/[*>#\\]+/g, '')
         .trim();
+    }
 
+    function cleanRawLine(line, cardKey) {
+      let s = stripMarkdownLinksAndSyntax(line);
       if (!s) return '';
 
       if (cardKey === 'jft') {
@@ -973,12 +986,13 @@
         'twenty four hours a day',
         '24 hours a day',
         'daily reflections',
+        'daily reflection',
         'as bill sees it',
         'just for today'
       ];
       if (commonTopHeadings.includes(norm)) return true;
-      if (cardKey === 'tfh' && norm === 'twenty-four hours a day') return true;
-      if (cardKey === 'dr' && norm === 'daily reflections') return true;
+      if (cardKey === 'tfh' && (norm === 'twenty-four hours a day' || norm === 'twenty four hours a day' || norm === '24 hours a day')) return true;
+      if (cardKey === 'dr' && (norm === 'daily reflections' || norm === 'daily reflection')) return true;
       if (cardKey === 'absi' && norm === 'as bill sees it') return true;
       if (cardKey === 'jft' && norm === 'just for today') return true;
       return false;
@@ -1111,20 +1125,175 @@
     }
 
     // =========================================================================
-    // 6. SILENT MULTI-PROXY FETCHING (AA HAPPY HOUR & NA JUST FOR TODAY)
+    // 6. SILENT MULTI-PROXY FETCHING & SECTION SPLITTING
     // =========================================================================
     function extractTextFromHtml(htmlString) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, 'text/html');
       doc.querySelectorAll('script, style, nav, header, footer, noscript, iframe, form, button, svg').forEach((n) => n.remove());
+
       const blocks = [];
-      doc.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, td, div').forEach((el) => {
-        if (el.children.length === 0 || el.tagName === 'P' || /^H[1-4]$/.test(el.tagName) || el.tagName === 'LI') {
-          const txt = el.textContent.replace(/\s+/g, ' ').trim();
-          if (txt) blocks.push(txt);
+      const blockTags = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'LI', 'BLOCKQUOTE', 'TD', 'TH', 'DIV', 'SECTION', 'ARTICLE']);
+
+      function pushLinesFromText(raw) {
+        String(raw || '')
+          .split(/\r?\n/)
+          .map((l) => l.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .forEach((l) => {
+            if (blocks[blocks.length - 1] !== l) {
+              blocks.push(l);
+            }
+          });
+      }
+
+      function walk(node) {
+        if (!node) return;
+        if (node.nodeType === Node.TEXT_NODE) {
+          const txt = node.nodeValue.replace(/\s+/g, ' ').trim();
+          if (txt && blocks[blocks.length - 1] !== txt) {
+            blocks.push(txt);
+          }
+          return;
         }
-      });
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const tag = node.tagName;
+        if (tag === 'BR') return;
+
+        // Check if this element has any child block-level elements
+        let hasBlockChild = false;
+        for (let i = 0; i < node.children.length; i++) {
+          if (blockTags.has(node.children[i].tagName)) {
+            hasBlockChild = true;
+            break;
+          }
+        }
+
+        if (!hasBlockChild && blockTags.has(tag)) {
+          // Leaf block container (e.g. <h2>, <p>, <li>, or leaf <div>): preserve <br> splits cleanly
+          const clone = node.cloneNode(true);
+          clone.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+          pushLinesFromText(clone.textContent);
+          return;
+        }
+
+        // Container with block children: walk children so headings and paragraphs stay on separate lines
+        for (let i = 0; i < node.childNodes.length; i++) {
+          walk(node.childNodes[i]);
+        }
+      }
+
+      walk(doc.body || doc.documentElement);
       return blocks.join('\n');
+    }
+
+    function normalizeHeaderProbe(line) {
+      let s = stripMarkdownLinksAndSyntax(line)
+        .replace(/^[\s\-–—•*_]+/, '')
+        .replace(/[_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Strip leading or trailing dates (e.g. "Twenty-Four Hours a Day - December 12, 2026" or "December 12 - Daily Reflections")
+      const leadingDateRegex = new RegExp(
+        `^(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?\\s*[-–—:|•]\\s*`,
+        'i'
+      );
+      const trailingDateRegex = new RegExp(
+        `\\s*(?:[-–—:|•]\\s*)?(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?$`,
+        'i'
+      );
+      s = s.replace(leadingDateRegex, '').replace(trailingDateRegex, '').replace(/[:\-–—.]+$/, '').trim();
+      return s;
+    }
+
+    function matchAaSectionKey(line) {
+      const clean = normalizeHeaderProbe(line);
+      if (!clean || clean.length > 80) return null;
+      if (/^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(clean) && clean.length <= 45) return 'tfh';
+      if (/^Daily\s+Reflections?\b/i.test(clean) && clean.length <= 36) return 'dr';
+      if (/^As\s+Bill\s+Sees\s+It\b/i.test(clean) && clean.length <= 36) return 'absi';
+      return null;
+    }
+
+    function isAaEndStopLine(line) {
+      const clean = normalizeHeaderProbe(line);
+      if (!clean) return false;
+      return (
+        ABSI_STOP_REGEX.test(clean) ||
+        /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(clean) ||
+        /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(clean) ||
+        /^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this|Previous|Next)\b/i.test(clean)
+      );
+    }
+
+    function splitEmbeddedTfhFromDailyReflections(drItems, tfhItems) {
+      if ((tfhItems && tfhItems.length > 0) || !Array.isArray(drItems) || drItems.length === 0) {
+        return { dr: drItems || [], tfh: tfhItems || [] };
+      }
+
+      // Case 1: Explicit "Twenty-Four Hours a Day" or "24 Hours a Day" item embedded inside Daily Reflections
+      const explicitIdx = drItems.findIndex((item) =>
+        /^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(normalizeHeaderProbe(item.text))
+      );
+      if (explicitIdx !== -1) {
+        const cleanDr = drItems.slice(0, explicitIdx);
+        const extractedTfh = drItems.slice(explicitIdx + 1).filter(
+          (item) => !isDuplicateTopCardHeading(item.text, 'tfh')
+        );
+        if (extractedTfh.length > 0) {
+          return { dr: cleanDr, tfh: extractedTfh };
+        }
+      }
+
+      // Case 2: Twenty-Four Hours a Day structure ("A.A. Thought for the Day" / "Thought for the Day" + Meditation/Prayer) embedded inside Daily Reflections
+      const thoughtIdx = drItems.findIndex((item) =>
+        /^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(normalizeHeaderProbe(item.text))
+      );
+      if (thoughtIdx > 0) {
+        const tail = drItems.slice(thoughtIdx);
+        const hasMeditationOrPrayer = tail.some((item) =>
+          /^(?:A\.?\s*A\.?\s*)?(?:Meditation|Prayer)\s+for\s+the\s+Day\b/i.test(normalizeHeaderProbe(item.text))
+        );
+        if (hasMeditationOrPrayer) {
+          return {
+            dr: drItems.slice(0, thoughtIdx),
+            tfh: tail
+          };
+        }
+      }
+
+      return { dr: drItems, tfh: tfhItems || [] };
+    }
+
+    function extractTfhSubheadingBlock(lines) {
+      let thoughtStart = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const probe = normalizeHeaderProbe(lines[i]);
+        if (/^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(probe)) {
+          thoughtStart = i;
+          break;
+        }
+      }
+      if (thoughtStart === -1) return [];
+
+      const tfhSlice = [];
+      for (let j = thoughtStart; j < lines.length; j++) {
+        if (matchAaSectionKey(lines[j])) break;
+        const probe = normalizeHeaderProbe(lines[j]);
+        if (
+          /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(probe) ||
+          /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(probe) ||
+          /^(?:Previous|Next|Home|About|Contact|Menu|Search|Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this)\b/i.test(probe)
+        ) {
+          break;
+        }
+        tfhSlice.push(lines[j]);
+      }
+
+      const items = normalizeTextToItems(tfhSlice.join('\n'), 'tfh');
+      return items.length >= 2 ? items : [];
     }
 
     function parseAaHappyHourContent(rawText) {
@@ -1133,42 +1302,158 @@
         .map((l) => l.trim())
         .filter(Boolean);
 
-      let tfhStart = -1;
-      let drStart = -1;
-      let absiStart = -1;
-
+      const hits = [];
       for (let i = 0; i < lines.length; i++) {
-        const clean = lines[i].replace(/[*>#\\]+/g, '').trim();
-        if (tfhStart === -1 && /^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day$/i.test(clean)) {
-          tfhStart = i + 1;
-        } else if (drStart === -1 && /^Daily\s+Reflections$/i.test(clean)) {
-          drStart = i + 1;
-        } else if (absiStart === -1 && /^As\s+Bill\s+Sees\s+It$/i.test(clean)) {
-          absiStart = i + 1;
+        const key = matchAaSectionKey(lines[i]);
+        if (key) {
+          hits.push({ key, headerLine: i, start: i + 1 });
         }
       }
 
-      if (tfhStart === -1 || drStart === -1 || absiStart === -1) {
-        return null;
+      // Score each candidate header by how much real body content follows it before the next header or stop marker
+      const scoredHits = hits.map((hit, idx) => {
+        const nextHeaderLine = idx + 1 < hits.length ? hits[idx + 1].headerLine : lines.length;
+        let bodyLineCount = 0;
+        let bodyCharCount = 0;
+        for (let j = hit.start; j < nextHeaderLine; j++) {
+          if (isAaEndStopLine(lines[j])) break;
+          const probe = normalizeHeaderProbe(lines[j]);
+          if (!probe) continue;
+          bodyLineCount++;
+          bodyCharCount += probe.length;
+        }
+        return { ...hit, bodyLineCount, bodyCharCount };
+      });
+
+      // Filter out clustered top-of-page navigation tabs that lack substantial reading text
+      const substantialHits = scoredHits.filter((h) => h.bodyLineCount >= 2 && h.bodyCharCount > 80);
+      const usableHits = substantialHits.length ? substantialHits : scoredHits;
+
+      // Keep the best occurrence per section key
+      const chosenByKey = new Map();
+      for (const hit of usableHits) {
+        const existing = chosenByKey.get(hit.key);
+        if (!existing || hit.bodyCharCount > existing.bodyCharCount) {
+          chosenByKey.set(hit.key, hit);
+        }
       }
 
-      const tfhSlice = lines.slice(tfhStart, drStart - 1);
-      const drSlice = lines.slice(drStart, absiStart - 1);
-      const absiRawSlice = lines.slice(absiStart);
-      const absiSlice = [];
-      for (const line of absiRawSlice) {
-        const cleaned = line.replace(/[*>#\\]+/g, '').trim();
-        if (ABSI_STOP_REGEX.test(cleaned)) break;
-        if (/^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this)/i.test(cleaned)) break;
-        absiSlice.push(line);
+      // Sort by actual line order in the source document (handles Daily Reflections before Twenty-Four Hours a Day)
+      const ordered = Array.from(chosenByKey.values()).sort((a, b) => a.headerLine - b.headerLine);
+      const parsed = { tfh: [], dr: [], absi: [] };
+
+      for (let i = 0; i < ordered.length; i++) {
+        const sec = ordered[i];
+        const endLine = i + 1 < ordered.length ? ordered[i + 1].headerLine : lines.length;
+        const slice = [];
+        for (let j = sec.start; j < endLine; j++) {
+          if (isAaEndStopLine(lines[j])) break;
+          slice.push(lines[j]);
+        }
+        parsed[sec.key] = normalizeTextToItems(slice.join('\n'), sec.key);
       }
 
-      const tfhItems = normalizeTextToItems(tfhSlice.join('\n'), 'tfh');
-      const drItems = normalizeTextToItems(drSlice.join('\n'), 'dr');
-      const absiItems = normalizeTextToItems(absiSlice.join('\n'), 'absi');
+      // Explicit boundary splitter: if Twenty-Four Hours a Day was embedded inside Daily Reflections, split it out cleanly
+      const splitResult = splitEmbeddedTfhFromDailyReflections(parsed.dr, parsed.tfh);
+      parsed.dr = splitResult.dr;
+      parsed.tfh = splitResult.tfh;
 
-      if (!tfhItems.length && !drItems.length && !absiItems.length) return null;
-      return { tfh: tfhItems, dr: drItems, absi: absiItems };
+      // Structural fallback: locate Thought For The Day / Meditation For The Day / Prayer For The Day directly
+      if (!parsed.tfh.length) {
+        parsed.tfh = extractTfhSubheadingBlock(lines);
+      }
+
+      if (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length) return null;
+      return parsed;
+    }
+
+    function parseDedicatedTfhPage(rawText) {
+      const fromMainParser = parseAaHappyHourContent(rawText);
+      if (fromMainParser && fromMainParser.tfh && fromMainParser.tfh.length) {
+        return fromMainParser.tfh;
+      }
+
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const fromSubheadings = extractTfhSubheadingBlock(lines);
+      if (fromSubheadings.length) {
+        return fromSubheadings;
+      }
+
+      let startIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const probe = normalizeHeaderProbe(lines[i]);
+        if (/^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(probe)) {
+          startIdx = i + 1;
+          break;
+        }
+      }
+
+      if (startIdx === -1) return null;
+
+      const slice = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        if (matchAaSectionKey(lines[i])) break;
+        const probe = normalizeHeaderProbe(lines[i]);
+        if (
+          /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(probe) ||
+          /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(probe) ||
+          /^(?:Previous|Next|Home|About|Contact|Menu|Search|Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this)\b/i.test(probe)
+        ) {
+          break;
+        }
+        slice.push(lines[i]);
+      }
+
+      const items = normalizeTextToItems(slice.join('\n'), 'tfh');
+      return items.length >= 2 ? items : null;
+    }
+
+    function buildDedicatedTfhUrl(dateKey) {
+      const parts = String(dateKey || activeDateKey).split('-').map(Number);
+      const monthSlug = MONTH_NAMES[(parts[1] || 1) - 1].toLowerCase();
+      const dayNum = parts[2] || 1;
+      return `https://www.aahappyhour.com/${monthSlug}-${dayNum}/`;
+    }
+
+    async function fetchDedicatedTfhFromSources(dateKey) {
+      const dedicatedUrl = buildDedicatedTfhUrl(dateKey);
+      const urlsToTry = [dedicatedUrl, RECOVERY_READINGS_URL];
+      const candidates = [];
+
+      for (const targetUrl of urlsToTry) {
+        candidates.push(
+          async () => {
+            const txt = await fetchWithTimeout(`https://r.jina.ai/${targetUrl}`);
+            const items = parseDedicatedTfhPage(txt);
+            if (!items || !items.length) throw new Error(`Jina TFH failed for ${targetUrl}`);
+            return items;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
+            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
+            if (!items || !items.length) throw new Error(`AllOrigins TFH failed for ${targetUrl}`);
+            return items;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`);
+            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
+            if (!items || !items.length) throw new Error(`CorsProxy TFH failed for ${targetUrl}`);
+            return items;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
+            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
+            if (!items || !items.length) throw new Error(`CodeTabs TFH failed for ${targetUrl}`);
+            return items;
+          }
+        );
+      }
+
+      return Promise.any(candidates.map((fn) => fn()));
     }
 
     function parseJftContent(rawText) {
@@ -1180,7 +1465,7 @@
       const filtered = [];
       let started = false;
       for (const line of lines) {
-        const c = line.replace(/[*>#\\]+/g, '').trim();
+        const c = stripMarkdownLinksAndSyntax(line);
         if (!c) continue;
         if (/^(?:Final\s*URL|Published\s*(?:Date|Time)|Title|URL\s*Source|Markdown\s*Content)\s*:/i.test(c)) continue;
         if (/^Title$/i.test(c)) continue;
@@ -1213,29 +1498,78 @@
       }
     }
 
-    async function fetchAaReadingsFromSources() {
+    async function fetchAaReadingsFromSources(dateKey = activeDateKey) {
+      let bestPartial = { tfh: [], dr: [], absi: [] };
+
+      const recordPartial = (parsed) => {
+        if (!parsed) return;
+        if (parsed.tfh?.length && !bestPartial.tfh.length) bestPartial.tfh = parsed.tfh;
+        if (parsed.dr?.length && !bestPartial.dr.length) bestPartial.dr = parsed.dr;
+        if (parsed.absi?.length && !bestPartial.absi.length) bestPartial.absi = parsed.absi;
+      };
+
       const candidates = [
         async () => {
           const txt = await fetchWithTimeout(`https://r.jina.ai/${AA_SOURCE_URL}`);
           const parsed = parseAaHappyHourContent(txt);
-          if (!parsed) throw new Error('Jina AA parse failed');
+          recordPartial(parsed);
+          if (!parsed || !parsed.tfh.length) throw new Error('Jina AA missing TFH');
           return parsed;
         },
         async () => {
           const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(AA_SOURCE_URL)}`);
           const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
-          if (!parsed) throw new Error('AllOrigins AA parse failed');
+          recordPartial(parsed);
+          if (!parsed || !parsed.tfh.length) throw new Error('AllOrigins AA missing TFH');
           return parsed;
         },
         async () => {
           const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(AA_SOURCE_URL)}`);
           const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
-          if (!parsed) throw new Error('CorsProxy AA parse failed');
+          recordPartial(parsed);
+          if (!parsed || !parsed.tfh.length) throw new Error('CorsProxy AA missing TFH');
+          return parsed;
+        },
+        async () => {
+          const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(AA_SOURCE_URL)}`);
+          const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
+          recordPartial(parsed);
+          if (!parsed || !parsed.tfh.length) throw new Error('CodeTabs AA missing TFH');
           return parsed;
         }
       ];
 
-      return Promise.any(candidates.map((fn) => fn()));
+      let result;
+      try {
+        const winner = await Promise.any(candidates.map((fn) => fn()));
+        result = {
+          tfh: winner.tfh.length ? winner.tfh : bestPartial.tfh,
+          dr: winner.dr.length ? winner.dr : bestPartial.dr,
+          absi: winner.absi.length ? winner.absi : bestPartial.absi
+        };
+      } catch (err) {
+        result = { ...bestPartial };
+      }
+
+      if (!result.tfh || result.tfh.length === 0) {
+        try {
+          const tfhItems = await fetchDedicatedTfhFromSources(dateKey);
+          if (tfhItems && tfhItems.length) {
+            result.tfh = tfhItems;
+          }
+        } catch (err) {}
+      }
+
+      // Final safeguard: ensure Daily Reflections does not contain embedded Twenty-Four Hours a Day
+      const finalSplit = splitEmbeddedTfhFromDailyReflections(result.dr, result.tfh);
+      result.dr = finalSplit.dr;
+      result.tfh = finalSplit.tfh;
+
+      if (!result.tfh.length && !result.dr.length && !result.absi.length) {
+        throw new Error('All AA sources failed');
+      }
+
+      return result;
     }
 
     async function fetchJftReadingFromSources() {
@@ -1256,6 +1590,12 @@
           const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(JFT_SOURCE_URL)}`);
           const parsed = parseJftContent(extractTextFromHtml(html));
           if (!parsed) throw new Error('CorsProxy JFT parse failed');
+          return parsed;
+        },
+        async () => {
+          const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(JFT_SOURCE_URL)}`);
+          const parsed = parseJftContent(extractTextFromHtml(html));
+          if (!parsed) throw new Error('CodeTabs JFT parse failed');
           return parsed;
         }
       ];
@@ -1289,7 +1629,13 @@
         } catch (e) {}
       }
 
-      if (cachedData && cachedData.tfh && cachedData.dr && cachedData.absi && cachedData.jft) {
+      if (
+        cachedData &&
+        Array.isArray(cachedData.tfh) && cachedData.tfh.length > 0 &&
+        Array.isArray(cachedData.dr) && cachedData.dr.length > 0 &&
+        Array.isArray(cachedData.absi) && cachedData.absi.length > 0 &&
+        Array.isArray(cachedData.jft) && cachedData.jft.length > 0
+      ) {
         CANONICAL_ORDER.forEach((k) => {
           const override = getOverrideForCard(dateKey, k);
           renderReadingCard(k, override || cachedData[k]);
@@ -1298,15 +1644,15 @@
       }
 
       const [aaResult, jftResult] = await Promise.allSettled([
-        fetchAaReadingsFromSources(),
+        fetchAaReadingsFromSources(dateKey),
         fetchJftReadingFromSources()
       ]);
 
       const merged = {
-        tfh: aaResult.status === 'fulfilled' ? aaResult.value.tfh : (cachedData?.tfh || []),
-        dr: aaResult.status === 'fulfilled' ? aaResult.value.dr : (cachedData?.dr || []),
-        absi: aaResult.status === 'fulfilled' ? aaResult.value.absi : (cachedData?.absi || []),
-        jft: jftResult.status === 'fulfilled' ? jftResult.value : (cachedData?.jft || [])
+        tfh: (aaResult.status === 'fulfilled' && aaResult.value.tfh.length) ? aaResult.value.tfh : (cachedData?.tfh || []),
+        dr: (aaResult.status === 'fulfilled' && aaResult.value.dr.length) ? aaResult.value.dr : (cachedData?.dr || []),
+        absi: (aaResult.status === 'fulfilled' && aaResult.value.absi.length) ? aaResult.value.absi : (cachedData?.absi || []),
+        jft: (jftResult.status === 'fulfilled' && jftResult.value.length) ? jftResult.value : (cachedData?.jft || [])
       };
 
       if (merged.tfh.length || merged.dr.length || merged.absi.length || merged.jft.length) {
@@ -1389,20 +1735,23 @@
       const ta = document.getElementById('editModalTextarea');
       const raw = ta ? ta.value : '';
       const parsed = parseAaHappyHourContent(raw);
-      if (!parsed) {
-        showToast('Could not detect all three AA sections in pasted text');
+      if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+        showToast('Could not detect AA sections in pasted text');
         return;
       }
+      let updatedCount = 0;
       ['tfh', 'dr', 'absi'].forEach((k) => {
+        if (!parsed[k] || !parsed[k].length) return;
         const plain = itemsToPlainText(parsed[k]);
         try {
           localStorage.setItem(`${OVERRIDE_PREFIX}${activeDateKey}_${k}`, plain);
         } catch (e) {}
         renderReadingCard(k, parsed[k]);
         syncSavedReadingIfPresent(activeDateKey, k, parsed[k]);
+        updatedCount++;
       });
       closeEditModal();
-      showToast('Split & saved all three AA readings');
+      showToast(`Split & saved ${updatedCount} AA reading${updatedCount === 1 ? '' : 's'}`);
     }
 
     // =========================================================================
@@ -1580,7 +1929,6 @@
       const badge = document.getElementById('savedReadingsCountBadge');
       if (badge) badge.textContent = String(allSaved.length);
 
-      // Update type pills styling
       document.querySelectorAll('[data-saved-type-pill]').forEach((pill) => {
         const val = pill.getAttribute('data-saved-type-pill');
         const active = val === savedReadingsTypeFilter;
@@ -1593,7 +1941,6 @@
         }
       });
 
-      // Populate date dropdown
       const dateSelect = document.getElementById('savedReadingsDateSelect');
       if (dateSelect) {
         const uniqueDates = Array.from(new Set(allSaved.map((s) => s.dateKey)));
@@ -2039,6 +2386,9 @@
     // 12. INITIALIZATION
     // =========================================================================
     function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+
       let savedTheme = 'light';
       try {
         const stored = localStorage.getItem(THEME_PREF_KEY) || localStorage.getItem('recovery_theme');
@@ -2052,8 +2402,10 @@
         const savedScale = parseInt(localStorage.getItem('recovery_font_scale_v1'), 10);
         if (!isNaN(savedScale) && savedScale >= 0 && savedScale <= 3) {
           currentFontScale = savedScale;
-          document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
-          document.body.classList.add(`reading-scale-${currentFontScale}`);
+          if (document.body) {
+            document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
+            document.body.classList.add(`reading-scale-${currentFontScale}`);
+          }
         }
       } catch (e) {}
 
@@ -2077,7 +2429,11 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
