@@ -647,8 +647,8 @@
           <textarea id="contactMessage" name="message" rows="3" required placeholder="Share your question, feedback, or reading suggestion..." class="w-full rounded-xl surface-subtle p-3 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-y"></textarea>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="submit" id="contactSubmitBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity cursor-pointer">
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button type="submit" id="contactSubmitBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
@@ -730,8 +730,8 @@
     // =========================================================================
     const AA_SOURCE_URL = 'https://www.aahappyhour.com/aa-daily-readings/';
     const JFT_SOURCE_URL = 'https://jft.na.org/';
-    const CACHE_PREFIX = 'recovery_readings_cache_v27_';
-    const OVERRIDE_PREFIX = 'recovery_readings_override_v27_';
+    const CACHE_PREFIX = 'recovery_readings_cache_v28_';
+    const OVERRIDE_PREFIX = 'recovery_readings_override_v28_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
@@ -1414,6 +1414,13 @@
           continue;
         }
 
+        if (
+          cardKey === 'dr' &&
+          /^(?:twenty[- ]?four|24)\s*hours?\s*a\s*day$/i.test(cleaned.replace(/[:\-–—.|•]+$/, '').trim())
+        ) {
+          continue;
+        }
+
         cleanedLines.push(cleaned);
       }
 
@@ -1577,14 +1584,17 @@
           .replace(/[*>#\\]+/g, '')
           .trim();
         const headingType = canonicalizeAaSectionHeading(plain);
+        const isTfhLabel =
+          headingType === 'tfh' ||
+          /^(?:twenty[- ]?four|24)\s*hours?\s*a\s*day\b/i.test(plain);
 
         if (!inEmbeddedTfh) {
           if (
-            headingType === 'tfh' ||
+            isTfhLabel ||
             /^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(plain)
           ) {
             inEmbeddedTfh = true;
-            if (headingType !== 'tfh') {
+            if (!isTfhLabel) {
               extractedTfh.push(raw);
             }
             continue;
@@ -1594,14 +1604,16 @@
           if (headingType === 'absi' || headingType === 'dr') {
             break;
           }
-          extractedTfh.push(raw);
+          if (!isTfhLabel) {
+            extractedTfh.push(raw);
+          }
         }
       }
 
       if (extractedTfh.length > 0 && existingTfhLines.length === 0) {
         return { drLines: cleanedDr, tfhLines: extractedTfh };
       }
-      return { drLines, tfhLines: existingTfhLines };
+      return { drLines: cleanedDr, tfhLines: existingTfhLines };
     }
 
     function parseAaHappyHourContent(rawText) {
