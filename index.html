@@ -537,6 +537,15 @@
           <button type="button" onclick="resetSavedReadingsFilters()" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Clear Filters</button>
         </div>
 
+        <div class="flex justify-end">
+          <button type="button" onclick="exportSavedReadingsToDocx('filtered')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold surface-subtle text-[var(--accent)] hover:opacity-85 transition-opacity cursor-pointer" title="Download saved readings as a Word (.docx) document">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Save to DOCX</span>
+          </button>
+        </div>
+
         <div id="savedReadingsList" class="space-y-3"></div>
       </div>
     </section>
@@ -566,6 +575,14 @@
 
       <!-- Collapsed by default -->
       <div id="savedQuotesBody" class="hidden mt-5 pt-5 border-t border-[var(--border-color)] space-y-3">
+        <div class="flex justify-end">
+          <button type="button" onclick="exportSavedQuotesToDocx()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold surface-subtle text-[var(--accent)] hover:opacity-85 transition-opacity cursor-pointer" title="Download saved quotes as a Word (.docx) document">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Save to DOCX</span>
+          </button>
+        </div>
         <div id="savedQuotesList" class="space-y-3"></div>
       </div>
     </section>
@@ -1252,6 +1269,9 @@
             <div class="flex items-center gap-3 text-xs">
               <button type="button" onclick="copySavedQuoteByIndex(${idx})" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
                 Copy
+              </button>
+              <button type="button" onclick="exportSavedQuotesToDocx(${idx})" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                DOCX
               </button>
               <button type="button" onclick="promptRemoveSavedQuote(${idx}, this)" class="font-medium text-[var(--text-muted)] hover:text-rose-500 cursor-pointer">
                 Remove
@@ -2290,6 +2310,9 @@
                 <button type="button" onclick="copySavedReadingById('${entry.id}')" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
                   Copy
                 </button>
+                <button type="button" onclick="exportSavedReadingsToDocx('single', '${entry.id}')" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                  DOCX
+                </button>
                 <button type="button" onclick="promptRemoveSavedReading('${entry.id}', this)" class="font-medium text-[var(--text-muted)] hover:text-rose-500 cursor-pointer">
                   Remove
                 </button>
@@ -2455,25 +2478,7 @@
       throw new Error('Unable to load JSZip library');
     }
 
-    async function exportSavedNotesToDocx(mode = 'filtered', singleDateKey = null) {
-      const allNotes = getAllSavedJournalNotes();
-      let notesToExport = allNotes;
-
-      if (singleDateKey) {
-        notesToExport = allNotes.filter((n) => n.dateKey === singleDateKey);
-      } else if (mode === 'filtered') {
-        const jumpSelect = document.getElementById('savedNotesDateJump');
-        const filterVal = jumpSelect ? jumpSelect.value : 'all';
-        if (filterVal && filterVal !== 'all') {
-          notesToExport = allNotes.filter((n) => n.dateKey === filterVal);
-        }
-      }
-
-      if (!notesToExport.length) {
-        showToast('No saved reflections to export');
-        return;
-      }
-
+    async function downloadOoxmlDocument(bodyParagraphs, filename) {
       let JSZipLib;
       try {
         JSZipLib = await ensureJsZipLoaded();
@@ -2481,46 +2486,6 @@
         showToast('Could not load DOCX exporter. Please check connection.');
         return;
       }
-
-      const exportedOn = formatDateKeyLong(getTodayDateKey());
-      const bodyParagraphs = [
-        `<w:p>` +
-          `<w:pPr><w:pStyle w:val="Title"/><w:spacing w:after="80"/></w:pPr>` +
-          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">Personal Reflections &amp; Gratitude</w:t></w:r>` +
-        `</w:p>`,
-        `<w:p>` +
-          `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="260"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr>` +
-          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">Daily Recovery Readings • Exported ${escapeXml(exportedOn)} (${notesToExport.length} ${notesToExport.length === 1 ? 'entry' : 'entries'})</w:t></w:r>` +
-        `</w:p>`
-      ];
-
-      notesToExport.forEach((note, idx) => {
-        const topSpace = idx === 0 ? '140' : '260';
-        bodyParagraphs.push(
-          `<w:p>` +
-            `<w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="${topSpace}" w:after="100"/></w:pPr>` +
-            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:color w:val="0369A1"/></w:rPr><w:t xml:space="preserve">${escapeXml(note.formattedDate)}</w:t></w:r>` +
-          `</w:p>`
-        );
-
-        const lines = sanitizeXmlText(note.text).split('\n');
-        lines.forEach((line, lineIdx) => {
-          const isLastLine = lineIdx === lines.length - 1;
-          const afterSpace = isLastLine ? '200' : '110';
-          if (!line.trim()) {
-            bodyParagraphs.push(
-              `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="90"/></w:pPr></w:p>`
-            );
-          } else {
-            bodyParagraphs.push(
-              `<w:p>` +
-                `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="${afterSpace}" w:line="312" w:lineRule="auto"/></w:pPr>` +
-                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="23"/><w:szCs w:val="23"/><w:color w:val="1E293B"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r>` +
-              `</w:p>`
-            );
-          }
-        });
-      });
 
       const contentTypesXml =
         `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
@@ -2612,8 +2577,6 @@
           compressionOptions: { level: 6 }
         });
 
-        const fileSlug = singleDateKey ? singleDateKey : getTodayDateKey();
-        const filename = `personal-reflections-${fileSlug}.docx`;
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -2627,6 +2590,201 @@
       } catch (err) {
         showToast('Unable to generate DOCX file');
       }
+    }
+
+    async function exportSavedReadingsToDocx(mode = 'filtered', singleId = null) {
+      const allSaved = getSavedReadingsList().sort((a, b) => {
+        if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
+        return CANONICAL_ORDER.indexOf(a.readingType) - CANONICAL_ORDER.indexOf(b.readingType);
+      });
+
+      let readingsToExport = allSaved;
+      if (singleId) {
+        readingsToExport = allSaved.filter((entry) => entry.id === singleId);
+      } else if (mode === 'filtered') {
+        readingsToExport = allSaved.filter((entry) => {
+          const typeOk = savedReadingsTypeFilter === 'all' || entry.readingType === savedReadingsTypeFilter;
+          const dateOk = savedReadingsDateFilter === 'all' || entry.dateKey === savedReadingsDateFilter;
+          return typeOk && dateOk;
+        });
+      }
+
+      if (!readingsToExport.length) {
+        showToast('No saved readings to export');
+        return;
+      }
+
+      const exportedOn = formatDateKeyLong(getTodayDateKey());
+      const bodyParagraphs = [
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Title"/><w:spacing w:after="80"/></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">Saved Daily Recovery Readings</w:t></w:r>` +
+        `</w:p>`,
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="260"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">Daily Recovery Readings • Exported ${escapeXml(exportedOn)} (${readingsToExport.length} ${readingsToExport.length === 1 ? 'reading' : 'readings'})</w:t></w:r>` +
+        `</w:p>`
+      ];
+
+      readingsToExport.forEach((entry, idx) => {
+        const topSpace = idx === 0 ? '140' : '280';
+        bodyParagraphs.push(
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="${topSpace}" w:after="60"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:color w:val="0369A1"/></w:rPr><w:t xml:space="preserve">${escapeXml(entry.readingTitle)}</w:t></w:r>` +
+          `</w:p>`,
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Normal"/><w:keepNext/><w:spacing w:after="120"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">${escapeXml(entry.formattedDate)}</w:t></w:r>` +
+          `</w:p>`
+        );
+
+        const items = Array.isArray(entry.items) && entry.items.length
+          ? entry.items
+          : [{ type: 'paragraph', text: entry.plainText || '' }];
+
+        items.forEach((item, itemIdx) => {
+          const isLastItem = itemIdx === items.length - 1;
+          const afterSpace = isLastItem ? '220' : '120';
+          if (item.type === 'subheading') {
+            bodyParagraphs.push(
+              `<w:p>` +
+                `<w:pPr><w:pStyle w:val="Heading2"/><w:keepNext/><w:spacing w:before="140" w:after="80"/></w:pPr>` +
+                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="23"/><w:szCs w:val="23"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">${escapeXml(item.text)}</w:t></w:r>` +
+              `</w:p>`
+            );
+          } else if (item.type === 'ref') {
+            bodyParagraphs.push(
+              `<w:p>` +
+                `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="${afterSpace}" w:line="288" w:lineRule="auto"/></w:pPr>` +
+                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">${escapeXml(item.text)}</w:t></w:r>` +
+              `</w:p>`
+            );
+          } else {
+            bodyParagraphs.push(
+              `<w:p>` +
+                `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="${afterSpace}" w:line="312" w:lineRule="auto"/></w:pPr>` +
+                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="23"/><w:szCs w:val="23"/><w:color w:val="1E293B"/></w:rPr><w:t xml:space="preserve">${escapeXml(item.text)}</w:t></w:r>` +
+              `</w:p>`
+            );
+          }
+        });
+      });
+
+      const fileSlug = singleId
+        ? `${readingsToExport[0].readingType}-${readingsToExport[0].dateKey}`
+        : getTodayDateKey();
+      await downloadOoxmlDocument(bodyParagraphs, `saved-readings-${fileSlug}.docx`);
+    }
+
+    async function exportSavedQuotesToDocx(singleIndex = null) {
+      const allQuotes = getSavedQuotesList();
+      const quotesToExport = singleIndex !== null && singleIndex !== undefined
+        ? (allQuotes[singleIndex] ? [allQuotes[singleIndex]] : [])
+        : allQuotes;
+
+      if (!quotesToExport.length) {
+        showToast('No saved quotes to export');
+        return;
+      }
+
+      const exportedOn = formatDateKeyLong(getTodayDateKey());
+      const bodyParagraphs = [
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Title"/><w:spacing w:after="80"/></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">Saved Recovery Quotes</w:t></w:r>` +
+        `</w:p>`,
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="260"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">Daily Recovery Readings • Exported ${escapeXml(exportedOn)} (${quotesToExport.length} ${quotesToExport.length === 1 ? 'quote' : 'quotes'})</w:t></w:r>` +
+        `</w:p>`
+      ];
+
+      quotesToExport.forEach((item, idx) => {
+        const topSpace = idx === 0 ? '140' : '220';
+        const attribution = item.formattedSavedDate
+          ? `— ${item.source} (Saved ${item.formattedSavedDate})`
+          : `— ${item.source}`;
+
+        bodyParagraphs.push(
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Normal"/><w:keepNext/><w:spacing w:before="${topSpace}" w:after="80" w:line="312" w:lineRule="auto"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="24"/><w:szCs w:val="24"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">“${escapeXml(item.text)}”</w:t></w:r>` +
+          `</w:p>`,
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="200"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="0369A1"/></w:rPr><w:t xml:space="preserve">${escapeXml(attribution)}</w:t></w:r>` +
+          `</w:p>`
+        );
+      });
+
+      const fileSlug = singleIndex !== null && singleIndex !== undefined
+        ? (quotesToExport[0].savedDateKey || getTodayDateKey())
+        : getTodayDateKey();
+      await downloadOoxmlDocument(bodyParagraphs, `saved-quotes-${fileSlug}.docx`);
+    }
+
+    async function exportSavedNotesToDocx(mode = 'filtered', singleDateKey = null) {
+      const allNotes = getAllSavedJournalNotes();
+      let notesToExport = allNotes;
+
+      if (singleDateKey) {
+        notesToExport = allNotes.filter((n) => n.dateKey === singleDateKey);
+      } else if (mode === 'filtered') {
+        const jumpSelect = document.getElementById('savedNotesDateJump');
+        const filterVal = jumpSelect ? jumpSelect.value : 'all';
+        if (filterVal && filterVal !== 'all') {
+          notesToExport = allNotes.filter((n) => n.dateKey === filterVal);
+        }
+      }
+
+      if (!notesToExport.length) {
+        showToast('No saved reflections to export');
+        return;
+      }
+
+      const exportedOn = formatDateKeyLong(getTodayDateKey());
+      const bodyParagraphs = [
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Title"/><w:spacing w:after="80"/></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">Personal Reflections &amp; Gratitude</w:t></w:r>` +
+        `</w:p>`,
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="260"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">Daily Recovery Readings • Exported ${escapeXml(exportedOn)} (${notesToExport.length} ${notesToExport.length === 1 ? 'entry' : 'entries'})</w:t></w:r>` +
+        `</w:p>`
+      ];
+
+      notesToExport.forEach((note, idx) => {
+        const topSpace = idx === 0 ? '140' : '260';
+        bodyParagraphs.push(
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="${topSpace}" w:after="100"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:color w:val="0369A1"/></w:rPr><w:t xml:space="preserve">${escapeXml(note.formattedDate)}</w:t></w:r>` +
+          `</w:p>`
+        );
+
+        const lines = sanitizeXmlText(note.text).split('\n');
+        lines.forEach((line, lineIdx) => {
+          const isLastLine = lineIdx === lines.length - 1;
+          const afterSpace = isLastLine ? '200' : '110';
+          if (!line.trim()) {
+            bodyParagraphs.push(
+              `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="90"/></w:pPr></w:p>`
+            );
+          } else {
+            bodyParagraphs.push(
+              `<w:p>` +
+                `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="${afterSpace}" w:line="312" w:lineRule="auto"/></w:pPr>` +
+                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="23"/><w:szCs w:val="23"/><w:color w:val="1E293B"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r>` +
+              `</w:p>`
+            );
+          }
+        });
+      });
+
+      const fileSlug = singleDateKey ? singleDateKey : getTodayDateKey();
+      await downloadOoxmlDocument(bodyParagraphs, `personal-reflections-${fileSlug}.docx`);
     }
 
     function toggleSavedNotesPanel() {
