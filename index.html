@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Recovery Readings</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pre-paint Theme Restoration (defaults to Light mode, persists user selection across visits) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('recovery_theme_preference_v1') || localStorage.getItem('recovery_theme');
+        var allowed = ['light', 'sepia', 'dark'];
+        var theme = allowed.indexOf(saved) !== -1 ? saved : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <!-- Google Fonts: Inter, Lora & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Theme CSS Custom Properties */
+    :root,
+    html[data-theme="light"],
+    [data-theme="light"] {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-color: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent: #0369A1;
+      --accent-soft: #E0F2FE;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="sepia"],
+    [data-theme="sepia"] {
+      --bg-page: #F5EFE6;
+      --bg-card: #FAF6F0;
+      --bg-subtle: #EDE4D7;
+      --border-color: #DFD3C3;
+      --text-primary: #2C221E;
+      --text-secondary: #4A3B34;
+      --text-muted: #7D6B62;
+      --accent: #8C4A27;
+      --accent-soft: #EADBC8;
+      --shadow-card: 0 4px 20px -2px rgba(44, 34, 30, 0.06);
+    }
+
+    html[data-theme="dark"],
+    [data-theme="dark"] {
+      --bg-page: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #283548;
+      --border-color: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-soft: #1E3A5F;
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.22s ease, color 0.22s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-reading {
+      font-family: 'Lora', 'Merriweather', Georgia, 'Times New Roman', serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    /* Reading Font Scaling */
+    .reading-scale-0 .reading-body { font-size: 0.96rem; line-height: 1.72; }
+    .reading-scale-1 .reading-body { font-size: 1.075rem; line-height: 1.82; }
+    .reading-scale-2 .reading-body { font-size: 1.2rem; line-height: 1.86; }
+    .reading-scale-3 .reading-body { font-size: 1.34rem; line-height: 1.9; }
+
+    .reading-body p {
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+    .reading-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Editorial Subheadings inside Reading Cards */
+    .reading-subheading {
+      font-family: 'Lora', 'Merriweather', Georgia, serif;
+      font-weight: 600;
+      font-size: 1.08em;
+      color: var(--text-primary);
+      margin-top: 1.35rem;
+      margin-bottom: 0.55rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border-color);
+      letter-spacing: -0.01em;
+    }
+    .reading-subheading:first-child {
+      margin-top: 0;
+    }
+
+    /* Numbered source/page reference lines at the bottom of As Bill Sees It */
+    .reading-ref-line {
+      font-family: 'Lora', 'Merriweather', Georgia, serif;
+      font-style: italic;
+      font-size: 0.82em;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      margin-bottom: 0.25rem;
+    }
+    .reading-ref-line:first-of-type {
+      margin-top: 1.1rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    /* Subtle Loading Skeleton */
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.85; }
+    }
+    .skeleton-line {
+      background-color: var(--bg-subtle);
+      animation: pulseBar 1.5s ease-in-out infinite;
+    }
+
+    /* Print Layout Optimization */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .surface-card {
+        background: #FFFFFF !important;
+        border: 1px solid #D1D5DB !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 1rem !important;
+        padding: 1rem !important;
+      }
+      .reading-body {
+        font-size: 10.5pt !important;
+        line-height: 1.5 !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="reading-scale-1 min-h-screen flex flex-col" data-theme="light">
+
+  <!-- Non-blocking Toast Banner -->
+  <div id="toastBanner" role="status" aria-live="polite" class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="surface-card rounded-xl px-4 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] shadow-lg">
+      <svg class="w-4 h-4 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastText">Done</span>
+    </div>
+  </div>
+
+  <!-- Top Utility Toolbar -->
+  <header class="no-print sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--accent)] shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="block font-semibold tracking-tight text-sm sm:text-base text-[var(--text-primary)] leading-tight">Daily Recovery Readings</span>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Theme Switcher -->
+        <div class="inline-flex rounded-xl p-1 surface-subtle" role="group" aria-label="Color theme">
+          <button type="button" onclick="setTheme('light')" data-theme-option="light" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Light</button>
+          <button type="button" onclick="setTheme('sepia')" data-theme-option="sepia" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Warm Sepia</button>
+          <button type="button" onclick="setTheme('dark')" data-theme-option="dark" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Dark</button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="inline-flex rounded-xl p-1 surface-subtle" role="group" aria-label="Font size">
+          <button type="button" onclick="adjustFontSize(-1)" title="Smaller text" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A-</button>
+          <button type="button" onclick="adjustFontSize(1)" title="Larger text" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A+</button>
+        </div>
+
+        <!-- Print Button -->
+        <button type="button" onclick="window.print()" title="Print readings" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-8">
+
+    <!-- Top Today-Only Date & Random Recovery Wisdom Quote -->
+    <section class="text-center space-y-6">
+      <div>
+        <p class="text-xs uppercase tracking-widest font-semibold text-[var(--accent)] mb-1.5">Today's Meditations</p>
+        <h1 id="displayDate" class="font-serif-reading text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Loading Date...
+        </h1>
+      </div>
+
+      <!-- Daily Recovery Quote Box -->
+      <div class="max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col items-center">
+          <svg class="w-6 h-6 text-[var(--accent)] opacity-60 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+          </svg>
+
+          <blockquote id="quoteText" class="font-serif-reading italic text-lg sm:text-xl leading-relaxed text-[var(--text-primary)] mb-2.5">
+            "One day at a time."
+          </blockquote>
+
+          <cite id="quoteSource" class="not-italic text-xs sm:text-sm font-medium text-[var(--text-muted)] tracking-wide mb-5">
+            Recovery Fellowship Wisdom
+          </cite>
+
+          <div class="no-print flex items-center justify-center gap-2.5">
+            <button type="button" onclick="pickRandomQuote()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-primary)] hover:opacity-85 transition-opacity cursor-pointer">
+              <svg class="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              New Quote
+            </button>
+
+            <button type="button" onclick="copyCurrentQuote()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Quote
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1x4 Single-Column Vertical Stack of Daily Reading Cards -->
+    <section aria-label="Daily Recovery Readings" class="grid grid-cols-1 max-w-3xl mx-auto w-full gap-6">
+
+      <!-- Card 1: Twenty-Four Hours a Day -->
+      <article class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+          <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Twenty-Four Hours a Day</h2>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" id="saveBtn-tfh" onclick="toggleSaveReadingCard('tfh')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save</span>
+            </button>
+            <button type="button" onclick="openEditModal('tfh')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button type="button" onclick="copyReadingCard('tfh')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="card-body-tfh" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+      </article>
+
+      <!-- Card 2: Daily Reflections -->
+      <article class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+          <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Daily Reflections</h2>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" id="saveBtn-dr" onclick="toggleSaveReadingCard('dr')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save</span>
+            </button>
+            <button type="button" onclick="openEditModal('dr')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button type="button" onclick="copyReadingCard('dr')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="card-body-dr" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+      </article>
+
+      <!-- Card 3: As Bill Sees It -->
+      <article class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+          <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">As Bill Sees It</h2>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" id="saveBtn-absi" onclick="toggleSaveReadingCard('absi')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save</span>
+            </button>
+            <button type="button" onclick="openEditModal('absi')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button type="button" onclick="copyReadingCard('absi')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="card-body-absi" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+      </article>
+
+      <!-- Card 4: Just for Today -->
+      <article class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+          <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Just for Today</h2>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" id="saveBtn-jft" onclick="toggleSaveReadingCard('jft')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save</span>
+            </button>
+            <button type="button" onclick="openEditModal('jft')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button type="button" onclick="copyReadingCard('jft')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="card-body-jft" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+      </article>
+
+    </section>
+
+    <!-- Saved Readings Archive (Collapsed by Default) -->
+    <section aria-label="Saved Readings Archive" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Saved Readings</h3>
+          <span id="savedReadingsCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">0</span>
+        </div>
+
+        <button
+          type="button"
+          id="savedReadingsToggleBtn"
+          aria-expanded="false"
+          aria-controls="savedReadingsBody"
+          onclick="toggleSavedReadingsPanel()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        >
+          <span id="savedReadingsToggleLabel">Show</span>
+          <svg id="savedReadingsChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Collapsed by default -->
+      <div id="savedReadingsBody" class="hidden mt-5 pt-5 border-t border-[var(--border-color)] space-y-4">
+        <!-- Quick Type Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter saved readings by type">
+          <button type="button" onclick="setSavedReadingsTypeFilter('all')" data-saved-type-pill="all" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">All Readings</button>
+          <button type="button" onclick="setSavedReadingsTypeFilter('tfh')" data-saved-type-pill="tfh" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Twenty-Four Hours a Day</button>
+          <button type="button" onclick="setSavedReadingsTypeFilter('dr')" data-saved-type-pill="dr" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Daily Reflections</button>
+          <button type="button" onclick="setSavedReadingsTypeFilter('absi')" data-saved-type-pill="absi" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">As Bill Sees It</button>
+          <button type="button" onclick="setSavedReadingsTypeFilter('jft')" data-saved-type-pill="jft" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Just for Today</button>
+        </div>
+
+        <!-- Dropdown Filters by Type & Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="savedReadingsTypeSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Reading Type</label>
+            <select id="savedReadingsTypeSelect" onchange="setSavedReadingsTypeFilter(this.value)" class="w-full rounded-xl surface-subtle px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+              <option value="all">All Reading Types</option>
+              <option value="tfh">Twenty-Four Hours a Day</option>
+              <option value="dr">Daily Reflections</option>
+              <option value="absi">As Bill Sees It</option>
+              <option value="jft">Just for Today</option>
+            </select>
+          </div>
+          <div>
+            <label for="savedReadingsDateSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Saved Date</label>
+            <select id="savedReadingsDateSelect" onchange="setSavedReadingsDateFilter(this.value)" class="w-full rounded-xl surface-subtle px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+              <option value="all">All Dates</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="savedReadingsFilterBar" class="hidden flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <span id="savedReadingsFilterSummary"></span>
+          <button type="button" onclick="resetSavedReadingsFilters()" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Clear Filters</button>
+        </div>
+
+        <div id="savedReadingsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Personal Reflection & Gratitude Notes (Saved Notes Collapsed by Default) -->
+    <section aria-label="Personal Reflection and Gratitude" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Personal Reflection &amp; Gratitude</h3>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">Private daily notes saved locally in your browser.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="activeNoteDateBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)]">Today</span>
+          <button type="button" id="backToTodayNoteBtn" onclick="loadNoteForDate(activeDateKey)" class="hidden text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">
+            Back to Today's Note
+          </button>
+        </div>
+      </div>
+
+      <textarea
+        id="journalTextarea"
+        rows="4"
+        placeholder="Write a reflection on today's readings, a gratitude list, or a morning intention..."
+        class="w-full rounded-xl surface-subtle p-3.5 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-y"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="saveCurrentJournalNote(true)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Save Note
+          </button>
+          <span id="noteSaveStatus" class="text-xs text-[var(--text-muted)] opacity-0 transition-opacity duration-200">Saved</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="copyCurrentJournalNote()" class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">Copy Note</button>
+          <button type="button" onclick="clearCurrentJournalNote()" class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Saved Notes by Date (Collapsed by Default) -->
+      <div class="pt-4 border-t border-[var(--border-color)]">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Saved Notes by Date</span>
+            <span id="savedNotesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">0</span>
+          </div>
+
+          <button
+            type="button"
+            id="savedNotesToggleBtn"
+            aria-expanded="false"
+            aria-controls="savedNotesBody"
+            onclick="toggleSavedNotesPanel()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <span id="savedNotesToggleLabel">Show</span>
+            <svg id="savedNotesChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Collapsed by default -->
+        <div id="savedNotesBody" class="hidden mt-4 space-y-3">
+          <div>
+            <label for="savedNotesDateJump" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Jump to Date</label>
+            <select id="savedNotesDateJump" onchange="jumpToSavedNoteDate(this.value)" class="w-full sm:w-72 rounded-xl surface-subtle px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+              <option value="all">All Saved Dates</option>
+            </select>
+          </div>
+          <div id="savedNotesList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passion Project & Buy Me a Coffee Support Card -->
+    <section aria-label="Support Daily Recovery Readings" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7 text-center space-y-4">
+      <div class="space-y-2 max-w-xl mx-auto">
+        <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Supporting Our Daily 11th Step Practice</h3>
+        <p class="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+          This site is a personal passion project created to make our daily 11th step practice simpler, calmer, and easier to keep in one place. To keep this space completely ad-free and accessible to everyone in recovery, we are donation-based through Buy Me a Coffee.
+        </p>
+      </div>
+
+      <div class="pt-1">
+        <a
+          href="https://www.buymeacoffee.com/dailyrecoveryreadings"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-transform hover:-translate-y-0.5"
+          style="background-color: #FFDD00; color: #1E1B18;"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.943.05 2.904-.086 1.242-.175 2.115-.975 2.31-2.203.196-1.238.316-2.495.448-3.744l.597-5.736.112-1.08c.029-.273.194-.526.419-.674.619-.406 1.056-1.052 1.178-1.786.098-.588.032-1.177-.082-1.755z" />
+          </svg>
+          <span>Buy Me a Coffee</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Contact Us Section -->
+    <section aria-label="Contact Us" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7 space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Contact Us</h3>
+        <p class="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+          Have questions, comments, or concerns, or want to suggest another daily reading to be added? Reach out anytime—we would love to hear from you.
+        </p>
+      </div>
+
+      <form onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="contactTopic" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Topic</label>
+            <select id="contactTopic" class="w-full rounded-xl surface-subtle px-3 py-2.5 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+              <option value="General Question / Comment">General Question / Comment</option>
+              <option value="Suggest Another Reading">Suggest Another Reading</option>
+              <option value="Technical Issue / Concern">Technical Issue / Concern</option>
+            </select>
+          </div>
+          <div>
+            <label for="contactName" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Your Name (Optional)</label>
+            <input id="contactName" type="text" placeholder="First name or initials" class="w-full rounded-xl surface-subtle px-3 py-2.5 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="contactMessage" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Message</label>
+          <textarea id="contactMessage" rows="3" required placeholder="Share your question, feedback, or reading suggestion..." class="w-full rounded-xl surface-subtle p-3 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-y"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--accent)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Send Email
+          </button>
+
+          <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span>dailyrecoveryreadingsonline@gmail.com</span>
+            <button type="button" onclick="copyContactEmail(this)" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Copy Address</button>
+          </div>
+        </div>
+
+        <div id="contactFeedback" class="hidden text-xs rounded-xl p-3 bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2">
+          <span>Opening your email app addressed to <strong>dailyrecoveryreadingsonline@gmail.com</strong>...</span>
+          <a id="contactMailtoFallback" href="mailto:dailyrecoveryreadingsonline@gmail.com" class="font-semibold text-[var(--accent)] underline">Open Mail Link</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Themed Daily, Monthly & Year-So-Far Visitors Counter at the Very Bottom -->
+    <footer aria-label="Visitors Counter" class="no-print max-w-3xl mx-auto w-full pb-4">
+      <div class="surface-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Visitors Counter</p>
+            <p id="visitorPeriodLabel" class="text-[11px] text-[var(--text-muted)]">Community visits</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Today</p>
+            <p id="visitorCountDaily" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">This Month</p>
+            <p id="visitorCountMonthly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Year So Far</p>
+            <p id="visitorCountYearly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Edit / Paste Reading Modal -->
+  <div id="editModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="surface-card rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+        <h3 id="editModalTitle" class="font-serif-reading text-xl font-semibold text-[var(--text-primary)]">Edit Reading</h3>
+        <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+        Paste or edit the text for today's reading below, or paste the entire AA Happy Hour page and click <strong>Split Full Page</strong>.
+      </p>
+
+      <textarea id="editModalTextarea" rows="10" class="w-full rounded-xl surface-subtle p-3.5 font-serif-reading text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="resetModalToFetched()" class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] underline cursor-pointer">Reset to Source</button>
+          <button type="button" onclick="applyBulkPasteFromModal()" class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">Split Full Page</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveModalText()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent)] text-white dark:text-slate-950 cursor-pointer">Save Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, POLYFILLS & STATE
+    // =========================================================================
+    const CACHE_PREFIX = 'recovery_readings_cache_v20_';
+    const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
+    const THEME_PREF_KEY = 'recovery_theme_preference_v1';
+    const VISITOR_STORAGE_KEY = 'recovery_visitors_v2';
+    const VISITOR_NAMESPACE = 'dailyrecoveryreadings-online-v2';
+
+    const CARD_META = {
+      tfh: { key: 'tfh', title: 'Twenty-Four Hours a Day' },
+      dr: { key: 'dr', title: 'Daily Reflections' },
+      absi: { key: 'absi', title: 'As Bill Sees It' },
+      jft: { key: 'jft', title: 'Just for Today' }
+    };
+    const CARD_ORDER = ['tfh', 'dr', 'absi', 'jft'];
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const WEEKDAY_NAMES = [
+      'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
+    ];
+
+    const DATE_LINE_REGEX = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\s*$/i;
+    const NUMERIC_DATE_LINE_REGEX = /^\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?\s*$/;
+    const LEADING_DATE_REGEX = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\s*[-–—:|•]?\s*/i;
+
+    const SUBHEADING_REGEX = /^(?:Thought for the Day|A\.?A\.?\s*Thought for the Day|Meditation for the Day|Prayer for the Day|Just for Today\s*:)\s*$/i;
+    const ABSI_STOP_REGEX = /^(?:A\.?A\.?\s*Thought for the Day|Thought for the Day|A\.?A\.?\s*Grapevine Daily Quote|Grapevine Daily Quote)\b/i;
+
+    const CURATED_QUOTES = [
+      { text: "One day at a time.", source: "Recovery Fellowship Maxim" },
+      { text: "First things first.", source: "Recovery Fellowship Maxim" },
+      { text: "Progress, not perfection.", source: "Recovery Fellowship Maxim" },
+      { text: "Let go and let God.", source: "Recovery Fellowship Maxim" },
+      { text: "Easy does it, but do it.", source: "Recovery Fellowship Maxim" },
+      { text: "Keep it simple.", source: "Recovery Fellowship Maxim" },
+      { text: "This too shall pass.", source: "Traditional Recovery Wisdom" },
+      { text: "Acceptance is the answer to all my problems today.", source: "Alcoholics Anonymous, p. 417" },
+      { text: "We are not cured of alcoholism. What we really have is a daily reprieve contingent on the maintenance of our spiritual condition.", source: "Alcoholics Anonymous, p. 85" },
+      { text: "Pain is the touchstone of all spiritual growth.", source: "Twelve Steps and Twelve Traditions, p. 93" },
+      { text: "The only requirement for membership is a desire to stop drinking.", source: "Tradition Three" },
+      { text: "Nothing changes if nothing changes.", source: "Fellowship Wisdom" },
+      { text: "Courage is fear that has said its prayers.", source: "Fellowship Wisdom" },
+      { text: "Serenity is not freedom from the storm, but peace amid the storm.", source: "Daily Meditation" },
+      { text: "When we retire at night, we constructively review our day.", source: "Alcoholics Anonymous, p. 86" },
+      { text: "Upon awakening let us think about the twenty-four hours ahead.", source: "Alcoholics Anonymous, p. 86" },
+      { text: "Just for today I will try to live through this day only, and not tackle my whole life problem at once.", source: "Just for Today" },
+      { text: "We can only keep what we have by giving it away.", source: "Fellowship Wisdom" },
+      { text: "Gratitude turns what we have into enough.", source: "Recovery Reflection" },
+      { text: "Turn your will and your life over to the care of God as you understand Him.", source: "Step Three" }
+    ];
+
+    const QUOTE_OPENERS = [
+      "In quiet surrender,", "One breath at a time,", "With an open heart,",
+      "When we pause and ask for guidance,", "Through honest self-examination,",
+      "In the stillness of today,", "By choosing faith over fear,",
+      "With gratitude for this twenty-four hours,"
+    ];
+    const QUOTE_MIDDLES = [
+      "we discover that peace is already within reach",
+      "the burden we carried alone becomes light",
+      "acceptance opens the door to genuine freedom",
+      "serenity replaces the need to control outcomes",
+      "our next right action becomes unmistakable",
+      "compassion softens the hardest edges of the day"
+    ];
+    const QUOTE_CLOSERS = [
+      "when we trust a Power greater than ourselves.",
+      "and our spirit is renewed for service.",
+      "one honest moment at a time.",
+      "as we walk steadily on the path of recovery.",
+      "leaving yesterday behind and tomorrow in God's hands."
+    ];
+
+    let activeDateObj = new Date();
+    let activeDateKey = '';
+    let activeNoteDateKey = '';
+    let currentFontScale = 1;
+    let lastQuoteText = '';
+    let currentReadings = { tfh: null, dr: null, absi: null, jft: null };
+    let editingCardKey = null;
+    let savedReadingsTypeFilter = 'all';
+    let savedReadingsDateFilter = 'all';
+    let toastTimer = null;
+
+    // =========================================================================
+    // 2. DATE UTILITIES & MIDNIGHT ROLLOVER
+    // =========================================================================
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(d) {
+      const weekday = WEEKDAY_NAMES[d.getDay()];
+      const month = MONTH_NAMES[d.getMonth()];
+      const day = d.getDate();
+      const year = d.getFullYear();
+      return `${weekday}, ${month} ${day}, ${year}`;
+    }
+
+    function formatKeyToReadableDate(key) {
+      if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return key || '';
+      const parts = key.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return formatDisplayDate(d);
+    }
+
+    function updateTodayHeader() {
+      activeDateObj = new Date();
+      activeDateKey = formatDateKey(activeDateObj);
+      const el = document.getElementById('displayDate');
+      if (el) el.textContent = formatDisplayDate(activeDateObj);
+    }
+
+    function scheduleMidnightRollover() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+      const msUntilMidnight = Math.max(1000, tomorrow.getTime() - now.getTime());
+      setTimeout(() => {
+        updateTodayHeader();
+        loadAllReadingsForDate(activeDateKey, false);
+        loadNoteForDate(activeDateKey);
+        initVisitorsCounter();
+        scheduleMidnightRollover();
+      }, msUntilMidnight);
+    }
+
+    // =========================================================================
+    // 3. THEME, FONT SIZE, TOAST & CLIPBOARD
+    // =========================================================================
+    function setTheme(theme) {
+      const allowed = ['light', 'sepia', 'dark'];
+      const chosen = allowed.includes(theme) ? theme : 'light';
+      document.documentElement.setAttribute('data-theme', chosen);
+      document.body.setAttribute('data-theme', chosen);
+      try {
+        localStorage.setItem(THEME_PREF_KEY, chosen);
+        localStorage.setItem('recovery_theme', chosen);
+      } catch (e) {}
+
+      document.querySelectorAll('[data-theme-option]').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-theme-option') === chosen;
+        if (isSelected) {
+          btn.style.backgroundColor = 'var(--bg-card)';
+          btn.style.color = 'var(--text-primary)';
+          btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = 'var(--text-secondary)';
+          btn.style.boxShadow = 'none';
+        }
+      });
+    }
+
+    function adjustFontSize(delta) {
+      currentFontScale = Math.min(3, Math.max(0, currentFontScale + delta));
+      document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
+      document.body.classList.add(`reading-scale-${currentFontScale}`);
+      try {
+        localStorage.setItem('recovery_font_scale_v1', String(currentFontScale));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastText');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (successMsg) showToast(successMsg);
+      } catch (e) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 4. RANDOM RECOVERY QUOTES
+    // =========================================================================
+    function generateQuoteCandidate() {
+      if (Math.random() < 0.72) {
+        const idx = Math.floor(Math.random() * CURATED_QUOTES.length);
+        return CURATED_QUOTES[idx];
+      }
+      const o = QUOTE_OPENERS[Math.floor(Math.random() * QUOTE_OPENERS.length)];
+      const m = QUOTE_MIDDLES[Math.floor(Math.random() * QUOTE_MIDDLES.length)];
+      const c = QUOTE_CLOSERS[Math.floor(Math.random() * QUOTE_CLOSERS.length)];
+      return {
+        text: `${o} ${m} ${c}`,
+        source: 'Daily 11th Step Meditation'
+      };
+    }
+
+    function pickRandomQuote() {
+      let candidate = generateQuoteCandidate();
+      let tries = 0;
+      while (candidate.text === lastQuoteText && tries < 8) {
+        candidate = generateQuoteCandidate();
+        tries++;
+      }
+      lastQuoteText = candidate.text;
+      const qEl = document.getElementById('quoteText');
+      const sEl = document.getElementById('quoteSource');
+      if (qEl) qEl.textContent = `"${candidate.text}"`;
+      if (sEl) sEl.textContent = candidate.source;
+    }
+
+    function copyCurrentQuote() {
+      const qEl = document.getElementById('quoteText');
+      const sEl = document.getElementById('quoteSource');
+      const text = `${qEl ? qEl.textContent : ''} — ${sEl ? sEl.textContent : ''}`;
+      copyTextToClipboard(text, 'Quote copied');
+    }
+
+    // =========================================================================
+    // 5. TEXT CLEANING, PARSING & RENDERING
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripHtmlToLines(raw) {
+      if (!raw) return '';
+      if (/<[a-z][\s\S]*>/i.test(raw)) {
+        const doc = new DOMParser().parseFromString(raw, 'text/html');
+        doc.querySelectorAll('script, style, nav, header, footer, iframe, noscript, form, button, svg').forEach((el) => el.remove());
+        doc.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+        doc.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, li, tr, blockquote').forEach((block) => {
+          block.insertAdjacentText('beforebegin', '\n');
+          block.insertAdjacentText('afterend', '\n');
+        });
+        return (doc.body ? doc.body.textContent : '') || '';
+      }
+      return String(raw);
+    }
+
+    function cleanRawLine(line) {
+      return String(line)
+        .replace(/[*#>\\]+/g, '')
+        .replace(/_/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function isDuplicateTopHeading(line, cardKey) {
+      const lower = line.toLowerCase().replace(/[:\-–—]+$/, '').trim();
+      if (lower === 'fellowship thought' || lower === 'morning meditation' || lower === 'selected writings') return true;
+      if (cardKey === 'tfh' && lower === 'twenty-four hours a day') return true;
+      if (cardKey === 'dr' && lower === 'daily reflections') return true;
+      if (cardKey === 'absi' && lower === 'as bill sees it') return true;
+      if (cardKey === 'jft' && lower === 'just for today') return true;
+      return false;
+    }
+
+    function normalizeTextToItems(rawText, cardKey) {
+      const lines = String(rawText || '').split('\n').map(cleanRawLine).filter(Boolean);
+      const items = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+
+        if (cardKey === 'absi' && ABSI_STOP_REGEX.test(line)) {
+          break;
+        }
+
+        if (DATE_LINE_REGEX.test(line) || NUMERIC_DATE_LINE_REGEX.test(line)) continue;
+        line = line.replace(LEADING_DATE_REGEX, '').trim();
+        if (!line) continue;
+
+        if (items.length === 0 && isDuplicateTopHeading(line, cardKey)) {
+          continue;
+        }
+
+        // Check if line is an editorial subheading
+        if (SUBHEADING_REGEX.test(line)) {
+          items.push({ type: 'subheading', text: line });
+          continue;
+        }
+
+        // Make opening short title line in Daily Reflections (e.g. "A Common Solution") or Just for Today a title line
+        if ((cardKey === 'dr' || cardKey === 'jft') && items.length === 0 && line.length > 2 && line.length <= 95 && !/[.!?]$/.test(line) && !/^["“']/.test(line)) {
+          items.push({ type: 'subheading', text: line });
+          continue;
+        }
+
+        // Check if line is a numbered reference at the bottom of As Bill Sees It
+        if (cardKey === 'absi' && /^\d+\.\s+/.test(line)) {
+          items.push({ type: 'ref', text: line });
+          continue;
+        }
+
+        items.push({ type: 'paragraph', text: line });
+      }
+
+      return items;
+    }
+
+    function parseAaHappyHourContent(raw) {
+      const text = stripHtmlToLines(raw);
+      const lines = text.split('\n').map(cleanRawLine).filter(Boolean);
+
+      const sections = { tfh: [], dr: [], absi: [] };
+      let current = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (/^twenty[- ]four hours a day$/i.test(line)) {
+          current = 'tfh';
+          continue;
+        }
+        if (/^daily reflections$/i.test(line)) {
+          current = 'dr';
+          continue;
+        }
+        if (/^as bill sees it$/i.test(line)) {
+          current = 'absi';
+          continue;
+        }
+
+        if (current === 'absi' && ABSI_STOP_REGEX.test(line)) {
+          current = null;
+          break;
+        }
+
+        if (current) {
+          sections[current].push(line);
+        }
+      }
+
+      return {
+        tfh: normalizeTextToItems(sections.tfh.join('\n'), 'tfh'),
+        dr: normalizeTextToItems(sections.dr.join('\n'), 'dr'),
+        absi: normalizeTextToItems(sections.absi.join('\n'), 'absi')
+      };
+    }
+
+    function parseJftContent(raw) {
+      const text = stripHtmlToLines(raw);
+      const rawLines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      const cleanedLines = [];
+
+      let started = false;
+      let pendingTitle = null;
+      let pendingPage = null;
+
+      for (let i = 0; i < rawLines.length; i++) {
+        let line = rawLines[i]
+          .replace(/[*#>\\]+/g, '')
+          .replace(/_/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+
+        if (!line) continue;
+
+        if (/^(?:title|final\s*url|published\s*(?:date|time)|markdown\s*content|url\s*source)\b\s*:?/i.test(line)) {
+          const withoutTitle = line.replace(/^title\s*[:\-–—]\s*/i, '').trim();
+          if (withoutTitle === line || !withoutTitle) continue;
+          line = withoutTitle;
+        }
+
+        if (/^(?:subscribe|email\s+address|daily\s+meditation\s+subscription|world\s+services|narcotics\s+anonymous\s+world|copyright|all\s+rights\s+reserved|print\s+this\s+page)/i.test(line)) {
+          if (started) break;
+          continue;
+        }
+
+        if (/^just\s+for\s+today\s*$/i.test(line) && !started) {
+          started = true;
+          continue;
+        }
+
+        if (DATE_LINE_REGEX.test(line) || NUMERIC_DATE_LINE_REGEX.test(line)) {
+          started = true;
+          continue;
+        }
+        line = line.replace(LEADING_DATE_REGEX, '').trim();
+        if (!line) continue;
+
+        // Capture standalone "Page 358" or "p. 358" lines anywhere near the top
+        if (/^(?:page|p\.?|pg\.?)\s*\d+\s*$/i.test(line)) {
+          const pageMatch = line.match(/(?:page|p\.?|pg\.?)\s*(\d+)/i);
+          if (pageMatch) {
+            if (pendingTitle && !pendingPage) {
+              pendingPage = pageMatch[1];
+            } else if (cleanedLines.length > 0 && cleanedLines[0].type === 'subheading' && !/Page\s+\d+/i.test(cleanedLines[0].text)) {
+              cleanedLines[0].text = `${cleanedLines[0].text} — Page ${pageMatch[1]}`;
+            } else if (!pendingTitle && cleanedLines.length === 0) {
+              pendingPage = pageMatch[1];
+            }
+          }
+          continue;
+        }
+
+        if (!started && line.length > 2 && line.length < 110 && !/[.!?]$/.test(line) && !/^["“']/.test(line)) {
+          started = true;
+          const inlinePageInTitle = line.match(/^(.*?)\s*(?:[-–—|•]|\bpage\b|\bp\.?)\s*(\d+)\s*$/i);
+          if (inlinePageInTitle && inlinePageInTitle[1].trim().length > 2) {
+            pendingTitle = inlinePageInTitle[1].trim();
+            pendingPage = inlinePageInTitle[2];
+          } else {
+            pendingTitle = line;
+          }
+          continue;
+        }
+
+        if (!started) continue;
+
+        // If started via date or "Just for Today" header and we haven't captured the meditation title yet
+        if (!pendingTitle && cleanedLines.length === 0 && line.length > 2 && line.length < 110 && !/[.!?]$/.test(line) && !/^["“']/.test(line)) {
+          const inlinePageInTitle = line.match(/^(.*?)\s*(?:[-–—|•]|\bpage\b|\bp\.?)\s*(\d+)\s*$/i);
+          if (inlinePageInTitle && inlinePageInTitle[1].trim().length > 2) {
+            pendingTitle = inlinePageInTitle[1].trim();
+            pendingPage = inlinePageInTitle[2];
+          } else {
+            pendingTitle = line;
+          }
+          continue;
+        }
+
+        if (pendingTitle) {
+          const inlinePage = line.match(/^(?:page|p\.?|pg\.?)\s*(\d+)\b/i);
+          if (inlinePage) {
+            pendingPage = inlinePage[1];
+            line = line.replace(/^(?:page|p\.?|pg\.?)\s*\d+\s*[-–—:|]?\s*/i, '').trim();
+          }
+          const fullHeading = pendingPage ? `${pendingTitle} — Page ${pendingPage}` : pendingTitle;
+          cleanedLines.push({ type: 'subheading', text: fullHeading });
+          pendingTitle = null;
+          pendingPage = null;
+          if (!line) continue;
+        }
+
+        // Also attach a page number if it appears immediately after the subheading line
+        if (cleanedLines.length === 1 && cleanedLines[0].type === 'subheading' && !/Page\s+\d+/i.test(cleanedLines[0].text)) {
+          const trailingPage = line.match(/^(?:page|p\.?|pg\.?)\s*(\d+)\b\s*[-–—:|]?\s*(.*)$/i);
+          if (trailingPage) {
+            cleanedLines[0].text = `${cleanedLines[0].text} — Page ${trailingPage[1]}`;
+            line = (trailingPage[2] || '').trim();
+            if (!line) continue;
+          }
+        }
+
+        if (/^just\s+for\s+today\s*:/i.test(line)) {
+          const rest = line.replace(/^just\s+for\s+today\s*:\s*/i, '').trim();
+          cleanedLines.push({ type: 'subheading', text: 'Just for Today:' });
+          if (rest) {
+            cleanedLines.push({ type: 'paragraph', text: rest });
+          }
+          continue;
+        }
+
+        cleanedLines.push({ type: 'paragraph', text: line });
+      }
+
+      if (pendingTitle) {
+        const fullHeading = pendingPage ? `${pendingTitle} — Page ${pendingPage}` : pendingTitle;
+        cleanedLines.unshift({ type: 'subheading', text: fullHeading });
+      }
+
+      return cleanedLines;
+    }
+
+    function renderFormattedReadingHtml(items) {
+      if (!items || items.length === 0) {
+        return `<p class="text-sm text-[var(--text-muted)] italic">Reading unavailable right now. Click the edit icon above to paste today's text.</p>`;
+      }
+      return items.map((item) => {
+        if (item.type === 'subheading') {
+          return `<h3 class="reading-subheading">${escapeHtml(item.text)}</h3>`;
+        }
+        if (item.type === 'ref') {
+          return `<p class="reading-ref-line">${escapeHtml(item.text)}</p>`;
+        }
+        return `<p>${escapeHtml(item.text)}</p>`;
+      }).join('');
+    }
+
+    function itemsToPlainText(items) {
+      if (!items || items.length === 0) return '';
+      return items.map((i) => i.text).join('\n\n');
+    }
+
+    function renderSkeletons() {
+      const skeletonHtml = `
+        <div class="space-y-3 py-1">
+          <div class="skeleton-line h-4 rounded-lg w-2/5"></div>
+          <div class="skeleton-line h-4 rounded-lg w-full"></div>
+          <div class="skeleton-line h-4 rounded-lg w-11/12"></div>
+          <div class="skeleton-line h-4 rounded-lg w-4/5"></div>
+        </div>
+      `;
+      CARD_ORDER.forEach((key) => {
+        const el = document.getElementById(`card-body-${key}`);
+        if (el) el.innerHTML = skeletonHtml;
+      });
+    }
+
+    function renderCardItems(key, items) {
+      currentReadings[key] = items;
+      const el = document.getElementById(`card-body-${key}`);
+      if (el) el.innerHTML = renderFormattedReadingHtml(items);
+      updateSaveButtonUI(key);
+    }
+
+    // =========================================================================
+    // 6. SILENT MULTI-PROXY FETCHING & CACHE
+    // =========================================================================
+    function purgeLegacyCaches() {
+      try {
+        const toDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('recovery_readings_cache_') && !k.startsWith(CACHE_PREFIX)) {
+            toDelete.push(k);
+          }
+        }
+        toDelete.forEach((k) => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+
+    function fetchWithTimeout(url, ms) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Timeout')), ms);
+        fetch(url)
+          .then((res) => {
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(resolve)
+          .catch((err) => {
+            clearTimeout(timer);
+            reject(err);
+          });
+      });
+    }
+
+    function raceProxyUrls(urls, validator) {
+      return new Promise((resolve, reject) => {
+        let failures = 0;
+        let settled = false;
+        urls.forEach((url) => {
+          fetchWithTimeout(url, 9500)
+            .then((text) => {
+              if (settled) return;
+              const parsed = validator(text);
+              if (parsed) {
+                settled = true;
+                resolve(parsed);
+              } else {
+                failures++;
+                if (failures >= urls.length) reject(new Error('All proxies failed validation'));
+              }
+            })
+            .catch(() => {
+              if (settled) return;
+              failures++;
+              if (failures >= urls.length) reject(new Error('All proxies failed'));
+            });
+        });
+      });
+    }
+
+    async function fetchAaHappyHourReadings() {
+      const target = 'https://www.aahappyhour.com/aa-daily-readings/';
+      const urls = [
+        `https://r.jina.ai/${target}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+        `https://corsproxy.io/?${encodeURIComponent(target)}`
+      ];
+      return raceProxyUrls(urls, (raw) => {
+        const parsed = parseAaHappyHourContent(raw);
+        if (parsed.tfh.length > 0 || parsed.dr.length > 0 || parsed.absi.length > 0) {
+          return parsed;
+        }
+        return null;
+      });
+    }
+
+    async function fetchJftReading() {
+      const target = 'https://jft.na.org/';
+      const urls = [
+        `https://r.jina.ai/${target}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+        `https://corsproxy.io/?${encodeURIComponent(target)}`
+      ];
+      return raceProxyUrls(urls, (raw) => {
+        const parsed = parseJftContent(raw);
+        if (parsed && parsed.length >= 2) {
+          return parsed;
+        }
+        return null;
+      });
+    }
+
+    async function loadAllReadingsForDate(dateKey, forceReload) {
+      const cacheKey = `${CACHE_PREFIX}${dateKey}`;
+      if (!forceReload) {
+        try {
+          const cachedRaw = localStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (cached && cached.tfh && cached.dr && cached.absi && cached.jft) {
+              CARD_ORDER.forEach((k) => renderCardItems(k, cached[k]));
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      renderSkeletons();
+
+      const [aaResult, jftResult] = await Promise.allSettled([
+        fetchAaHappyHourReadings(),
+        fetchJftReading()
+      ]);
+
+      const aaData = aaResult.status === 'fulfilled' ? aaResult.value : { tfh: [], dr: [], absi: [] };
+      const jftData = jftResult.status === 'fulfilled' ? jftResult.value : [];
+
+      renderCardItems('tfh', aaData.tfh || []);
+      renderCardItems('dr', aaData.dr || []);
+      renderCardItems('absi', aaData.absi || []);
+      renderCardItems('jft', jftData || []);
+
+      if ((aaData.tfh && aaData.tfh.length > 0) || (jftData && jftData.length > 0)) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({
+            tfh: aaData.tfh || [],
+            dr: aaData.dr || [],
+            absi: aaData.absi || [],
+            jft: jftData || []
+          }));
+        } catch (e) {}
+      }
+    }
+
+    function copyReadingCard(key) {
+      const items = currentReadings[key];
+      const title = CARD_META[key] ? CARD_META[key].title : '';
+      const plain = `${title}\n\n${itemsToPlainText(items)}`;
+      copyTextToClipboard(plain, `${title} copied`);
+    }
+
+    // =========================================================================
+    // 7. EDIT / PASTE MODAL
+    // =========================================================================
+    function openEditModal(key) {
+      editingCardKey = key;
+      const modal = document.getElementById('editModal');
+      const titleEl = document.getElementById('editModalTitle');
+      const ta = document.getElementById('editModalTextarea');
+      if (titleEl) titleEl.textContent = `Edit ${CARD_META[key].title}`;
+      if (ta) ta.value = itemsToPlainText(currentReadings[key]);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      editingCardKey = null;
+    }
+
+    function saveModalText() {
+      if (!editingCardKey) return;
+      const ta = document.getElementById('editModalTextarea');
+      const val = ta ? ta.value : '';
+      const items = editingCardKey === 'jft'
+        ? parseJftContent(val)
+        : normalizeTextToItems(val, editingCardKey);
+      renderCardItems(editingCardKey, items);
+
+      try {
+        const cacheKey = `${CACHE_PREFIX}${activeDateKey}`;
+        const existing = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+        existing[editingCardKey] = items;
+        localStorage.setItem(cacheKey, JSON.stringify(existing));
+      } catch (e) {}
+
+      showToast(`${CARD_META[editingCardKey].title} updated`);
+      closeEditModal();
+    }
+
+    function applyBulkPasteFromModal() {
+      const ta = document.getElementById('editModalTextarea');
+      const val = ta ? ta.value : '';
+      const parsed = parseAaHappyHourContent(val);
+      if (parsed.tfh.length) renderCardItems('tfh', parsed.tfh);
+      if (parsed.dr.length) renderCardItems('dr', parsed.dr);
+      if (parsed.absi.length) renderCardItems('absi', parsed.absi);
+
+      try {
+        const cacheKey = `${CACHE_PREFIX}${activeDateKey}`;
+        const existing = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+        if (parsed.tfh.length) existing.tfh = parsed.tfh;
+        if (parsed.dr.length) existing.dr = parsed.dr;
+        if (parsed.absi.length) existing.absi = parsed.absi;
+        localStorage.setItem(cacheKey, JSON.stringify(existing));
+      } catch (e) {}
+
+      showToast('Readings split and updated');
+      closeEditModal();
+    }
+
+    async function resetModalToFetched() {
+      closeEditModal();
+      showToast('Reloading from source...');
+      await loadAllReadingsForDate(activeDateKey, true);
+    }
+
+    // =========================================================================
+    // 8. SAVED READINGS ARCHIVE (COLLAPSED BY DEFAULT)
+    // =========================================================================
+    function getSavedReadings() {
+      try {
+        const raw = localStorage.getItem(SAVED_CARDS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedReadings(list) {
+      try {
+        localStorage.setItem(SAVED_CARDS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function updateSaveButtonUI(key) {
+      const btn = document.getElementById(`saveBtn-${key}`);
+      if (!btn) return;
+      const savedList = getSavedReadings();
+      const id = `${activeDateKey}_${key}`;
+      const isSaved = savedList.some((item) => item.id === id);
+      const label = btn.querySelector('span');
+      const svg = btn.querySelector('svg');
+      if (isSaved) {
+        btn.style.backgroundColor = 'var(--accent-soft)';
+        btn.style.color = 'var(--accent)';
+        if (label) label.textContent = 'Saved';
+        if (svg) svg.setAttribute('fill', 'currentColor');
+      } else {
+        btn.style.backgroundColor = 'var(--bg-subtle)';
+        btn.style.color = 'var(--text-secondary)';
+        if (label) label.textContent = 'Save';
+        if (svg) svg.setAttribute('fill', 'none');
+      }
+    }
+
+    function toggleSaveReadingCard(key) {
+      const items = currentReadings[key];
+      if (!items || items.length === 0) {
+        showToast('Nothing to save yet');
+        return;
+      }
+      const list = getSavedReadings();
+      const id = `${activeDateKey}_${key}`;
+      const existingIndex = list.findIndex((entry) => entry.id === id);
+
+      if (existingIndex !== -1) {
+        list.splice(existingIndex, 1);
+        setSavedReadings(list);
+        updateSaveButtonUI(key);
+        renderSavedReadingsArchive();
+        showToast('Removed from Saved Readings');
+      } else {
+        list.unshift({
+          id,
+          dateKey: activeDateKey,
+          formattedDate: formatDisplayDate(activeDateObj),
+          readingType: key,
+          readingTitle: CARD_META[key].title,
+          items,
+          plainText: itemsToPlainText(items),
+          savedAt: Date.now()
+        });
+        setSavedReadings(list);
+        updateSaveButtonUI(key);
+        renderSavedReadingsArchive();
+        showToast(`${CARD_META[key].title} saved`);
+      }
+    }
+
+    function toggleSavedReadingsPanel() {
+      const body = document.getElementById('savedReadingsBody');
+      const btn = document.getElementById('savedReadingsToggleBtn');
+      const label = document.getElementById('savedReadingsToggleLabel');
+      const chevron = document.getElementById('savedReadingsChevron');
+      if (!body || !btn) return;
+
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function setSavedReadingsTypeFilter(type) {
+      savedReadingsTypeFilter = type || 'all';
+      const sel = document.getElementById('savedReadingsTypeSelect');
+      if (sel) sel.value = savedReadingsTypeFilter;
+      renderSavedReadingsArchive();
+    }
+
+    function setSavedReadingsDateFilter(dateKey) {
+      savedReadingsDateFilter = dateKey || 'all';
+      renderSavedReadingsArchive();
+    }
+
+    function resetSavedReadingsFilters() {
+      savedReadingsTypeFilter = 'all';
+      savedReadingsDateFilter = 'all';
+      const typeSel = document.getElementById('savedReadingsTypeSelect');
+      const dateSel = document.getElementById('savedReadingsDateSelect');
+      if (typeSel) typeSel.value = 'all';
+      if (dateSel) dateSel.value = 'all';
+      renderSavedReadingsArchive();
+    }
+
+    function copySavedReadingById(id) {
+      const item = getSavedReadings().find((r) => r.id === id);
+      if (!item) return;
+      copyTextToClipboard(`${item.readingTitle} (${item.formattedDate})\n\n${item.plainText}`, 'Saved reading copied');
+    }
+
+    function confirmDeleteSavedReading(btn, id) {
+      if (btn.getAttribute('data-confirm') !== 'true') {
+        btn.setAttribute('data-confirm', 'true');
+        btn.textContent = 'Confirm Remove';
+        btn.classList.add('text-red-500');
+        setTimeout(() => {
+          if (document.body.contains(btn)) {
+            btn.removeAttribute('data-confirm');
+            btn.textContent = 'Remove';
+            btn.classList.remove('text-red-500');
+          }
+        }, 3200);
+        return;
+      }
+      const list = getSavedReadings().filter((r) => r.id !== id);
+      setSavedReadings(list);
+      CARD_ORDER.forEach(updateSaveButtonUI);
+      renderSavedReadingsArchive();
+      showToast('Saved reading removed');
+    }
+
+    function renderSavedReadingsArchive() {
+      const all = getSavedReadings();
+      const badge = document.getElementById('savedReadingsCountBadge');
+      if (badge) badge.textContent = String(all.length);
+
+      document.querySelectorAll('[data-saved-type-pill]').forEach((pill) => {
+        const isSelected = pill.getAttribute('data-saved-type-pill') === savedReadingsTypeFilter;
+        if (isSelected) {
+          pill.style.backgroundColor = 'var(--accent)';
+          pill.style.color = '#FFFFFF';
+        } else {
+          pill.style.backgroundColor = 'var(--bg-subtle)';
+          pill.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      const dateSel = document.getElementById('savedReadingsDateSelect');
+      if (dateSel) {
+        const uniqueDates = Array.from(new Set(all.map((r) => r.dateKey))).sort().reverse();
+        const prev = savedReadingsDateFilter;
+        dateSel.innerHTML = `<option value="all">All Dates (${all.length})</option>` +
+          uniqueDates.map((dk) => `<option value="${dk}">${formatKeyToReadableDate(dk)}</option>`).join('');
+        dateSel.value = uniqueDates.includes(prev) ? prev : 'all';
+        savedReadingsDateFilter = dateSel.value;
+      }
+
+      const filtered = all.filter((r) => {
+        if (savedReadingsTypeFilter !== 'all' && r.readingType !== savedReadingsTypeFilter) return false;
+        if (savedReadingsDateFilter !== 'all' && r.dateKey !== savedReadingsDateFilter) return false;
+        return true;
+      }).sort((a, b) => {
+        if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
+        return CARD_ORDER.indexOf(a.readingType) - CARD_ORDER.indexOf(b.readingType);
+      });
+
+      const filterBar = document.getElementById('savedReadingsFilterBar');
+      const filterSummary = document.getElementById('savedReadingsFilterSummary');
+      if (filterBar && filterSummary) {
+        if (savedReadingsTypeFilter !== 'all' || savedReadingsDateFilter !== 'all') {
+          filterBar.classList.remove('hidden');
+          filterSummary.textContent = `Showing ${filtered.length} of ${all.length} saved readings`;
+        } else {
+          filterBar.classList.add('hidden');
+        }
+      }
+
+      const listEl = document.getElementById('savedReadingsList');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs sm:text-sm text-[var(--text-muted)] italic py-2">No saved readings match your selection. Click "Save" on any reading card above to keep it here.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((entry) => `
+        <div class="surface-subtle rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold text-[var(--accent)]">${escapeHtml(entry.readingTitle)}</span>
+              <span class="text-xs text-[var(--text-muted)] ml-2">${escapeHtml(entry.formattedDate || formatKeyToReadableDate(entry.dateKey))}</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <button type="button" onclick="copySavedReadingById('${entry.id}')" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Copy</button>
+              <button type="button" onclick="confirmDeleteSavedReading(this, '${entry.id}')" class="font-medium text-[var(--text-muted)] hover:text-red-500 cursor-pointer">Remove</button>
+            </div>
+          </div>
+          <div class="reading-body font-serif-reading text-sm text-[var(--text-secondary)]">
+            ${renderFormattedReadingHtml(entry.items)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. PERSONAL REFLECTION & GRATITUDE NOTES (COLLAPSED BY DEFAULT)
+    // =========================================================================
+    function getAllJournalNotes() {
+      const notes = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          const m = k.match(/^recovery_journal_(?:v1_)?(\d{4}-\d{2}-\d{2})$/);
+          if (m) {
+            const val = localStorage.getItem(k);
+            if (val && val.trim()) {
+              const existing = notes.find((n) => n.dateKey === m[1]);
+              if (!existing) {
+                notes.push({ dateKey: m[1], text: val });
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return notes.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    }
+
+    function loadNoteForDate(dateKey) {
+      activeNoteDateKey = dateKey || activeDateKey;
+      const ta = document.getElementById('journalTextarea');
+      const badge = document.getElementById('activeNoteDateBadge');
+      const backBtn = document.getElementById('backToTodayNoteBtn');
+
+      let savedText = '';
+      try {
+        savedText = localStorage.getItem(`recovery_journal_v1_${activeNoteDateKey}`) ||
+                    localStorage.getItem(`recovery_journal_${activeNoteDateKey}`) || '';
+      } catch (e) {}
+
+      if (ta) ta.value = savedText;
+      if (badge) {
+        badge.textContent = activeNoteDateKey === activeDateKey
+          ? 'Today'
+          : formatKeyToReadableDate(activeNoteDateKey);
+      }
+      if (backBtn) {
+        if (activeNoteDateKey === activeDateKey) {
+          backBtn.classList.add('hidden');
+        } else {
+          backBtn.classList.remove('hidden');
+        }
+      }
+    }
+
+    function saveCurrentJournalNote(showFeedback) {
+      const ta = document.getElementById('journalTextarea');
+      if (!ta) return;
+      const text = ta.value;
+      const key = `recovery_journal_v1_${activeNoteDateKey || activeDateKey}`;
+      try {
+        if (text.trim()) {
+          localStorage.setItem(key, text);
+        } else {
+          localStorage.removeItem(key);
+          localStorage.removeItem(`recovery_journal_${activeNoteDateKey || activeDateKey}`);
+        }
+      } catch (e) {}
+
+      renderSavedNotesArchive();
+
+      if (showFeedback) {
+        const status = document.getElementById('noteSaveStatus');
+        if (status) {
+          status.classList.remove('opacity-0');
+          setTimeout(() => status.classList.add('opacity-0'), 2000);
+        }
+        showToast('Personal note saved');
+      }
+    }
+
+    function copyCurrentJournalNote() {
+      const ta = document.getElementById('journalTextarea');
+      if (!ta || !ta.value.trim()) {
+        showToast('Note is empty');
+        return;
+      }
+      copyTextToClipboard(ta.value, 'Note copied');
+    }
+
+    function clearCurrentJournalNote() {
+      const ta = document.getElementById('journalTextarea');
+      if (ta) ta.value = '';
+      saveCurrentJournalNote(false);
+      showToast('Note cleared');
+    }
+
+    function toggleSavedNotesPanel() {
+      const body = document.getElementById('savedNotesBody');
+      const btn = document.getElementById('savedNotesToggleBtn');
+      const label = document.getElementById('savedNotesToggleLabel');
+      const chevron = document.getElementById('savedNotesChevron');
+      if (!body || !btn) return;
+
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function jumpToSavedNoteDate(dateKey) {
+      renderSavedNotesArchive(dateKey);
+    }
+
+    function copySavedNoteByDate(dateKey) {
+      const note = getAllJournalNotes().find((n) => n.dateKey === dateKey);
+      if (!note) return;
+      copyTextToClipboard(`${formatKeyToReadableDate(dateKey)}\n\n${note.text}`, 'Saved note copied');
+    }
+
+    function confirmDeleteSavedNote(btn, dateKey) {
+      if (btn.getAttribute('data-confirm') !== 'true') {
+        btn.setAttribute('data-confirm', 'true');
+        btn.textContent = 'Confirm Delete';
+        btn.classList.add('text-red-500');
+        setTimeout(() => {
+          if (document.body.contains(btn)) {
+            btn.removeAttribute('data-confirm');
+            btn.textContent = 'Delete';
+            btn.classList.remove('text-red-500');
+          }
+        }, 3200);
+        return;
+      }
+      try {
+        localStorage.removeItem(`recovery_journal_v1_${dateKey}`);
+        localStorage.removeItem(`recovery_journal_${dateKey}`);
+      } catch (e) {}
+      if (activeNoteDateKey === dateKey) {
+        loadNoteForDate(activeDateKey);
+      }
+      renderSavedNotesArchive();
+      showToast('Note deleted');
+    }
+
+    function renderSavedNotesArchive(filterDateKey) {
+      const notes = getAllJournalNotes();
+      const badge = document.getElementById('savedNotesCountBadge');
+      if (badge) badge.textContent = String(notes.length);
+
+      const jumpSel = document.getElementById('savedNotesDateJump');
+      if (jumpSel) {
+        const selected = filterDateKey || jumpSel.value || 'all';
+        jumpSel.innerHTML = `<option value="all">All Saved Dates (${notes.length})</option>` +
+          notes.map((n) => `<option value="${n.dateKey}">${formatKeyToReadableDate(n.dateKey)}</option>`).join('');
+        jumpSel.value = notes.some((n) => n.dateKey === selected) ? selected : 'all';
+      }
+
+      const activeFilter = jumpSel ? jumpSel.value : 'all';
+      const visibleNotes = activeFilter === 'all'
+        ? notes
+        : notes.filter((n) => n.dateKey === activeFilter);
+
+      const listEl = document.getElementById('savedNotesList');
+      if (!listEl) return;
+
+      if (visibleNotes.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-[var(--text-muted)] italic py-1">No saved notes yet. Write a reflection above and click "Save Note".</p>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleNotes.map((n) => `
+        <div class="surface-subtle rounded-xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--accent)]">${escapeHtml(formatKeyToReadableDate(n.dateKey))}</span>
+            <div class="flex items-center gap-3 text-xs">
+              <button type="button" onclick="loadNoteForDate('${n.dateKey}')" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Edit</button>
+              <button type="button" onclick="copySavedNoteByDate('${n.dateKey}')" class="font-medium text-[var(--text-secondary)] hover:underline cursor-pointer">Copy</button>
+              <button type="button" onclick="confirmDeleteSavedNote(this, '${n.dateKey}')" class="font-medium text-[var(--text-muted)] hover:text-red-500 cursor-pointer">Delete</button>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--text-secondary)] whitespace-pre-wrap leading-relaxed">${escapeHtml(n.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. CONTACT US FORM
+    // =========================================================================
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const topic = document.getElementById('contactTopic')?.value || 'Daily Recovery Readings Inquiry';
+      const name = document.getElementById('contactName')?.value.trim() || '';
+      const message = document.getElementById('contactMessage')?.value.trim() || '';
+
+      const subject = `[Daily Recovery Readings] ${topic}`;
+      const bodyLines = [];
+      if (name) bodyLines.push(`From: ${name}`);
+      bodyLines.push(`Topic: ${topic}`);
+      bodyLines.push('');
+      bodyLines.push(message);
+
+      const mailto = `mailto:dailyrecoveryreadingsonline@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+
+      const feedback = document.getElementById('contactFeedback');
+      const fallbackLink = document.getElementById('contactMailtoFallback');
+      if (fallbackLink) fallbackLink.href = mailto;
+      if (feedback) feedback.classList.remove('hidden');
+
+      window.location.href = mailto;
+    }
+
+    function copyContactEmail(btn) {
+      copyTextToClipboard('dailyrecoveryreadingsonline@gmail.com', 'Email address copied');
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+      }
+    }
+
+    // =========================================================================
+    // 11. VISITORS COUNTER (DAILY, MONTHLY, YEAR SO FAR)
+    // =========================================================================
+    async function initVisitorsCounter() {
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      const dayKey = `day-${yyyy}-${mm}-${dd}`;
+      const monthKey = `month-${yyyy}-${mm}`;
+      const yearKey = `year-${yyyy}`;
+
+      const sessionFlag = `recovery_counted_${dayKey}`;
+      let alreadyCounted = false;
+      try {
+        alreadyCounted = sessionStorage.getItem(sessionFlag) === '1';
+      } catch (e) {}
+
+      let localStore = {};
+      try {
+        localStore = JSON.parse(localStorage.getItem(VISITOR_STORAGE_KEY) || '{}');
+      } catch (e) {}
+
+      async function fetchCounter(key) {
+        const action = alreadyCounted ? 'get' : 'up';
+        const url = `https://api.counterapi.dev/v1/${VISITOR_NAMESPACE}/${key}/${action}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Counter API error');
+          const data = await res.json();
+          if (typeof data.count === 'number') {
+            localStore[key] = data.count;
+            return data.count;
+          }
+        } catch (e) {}
+        const prev = Number(localStore[key] || 0);
+        const next = alreadyCounted ? Math.max(1, prev) : prev + 1;
+        localStore[key] = next;
+        return next;
+      }
+
+      const [dailyCount, monthlyCount, yearlyCount] = await Promise.all([
+        fetchCounter(dayKey),
+        fetchCounter(monthKey),
+        fetchCounter(yearKey)
+      ]);
+
+      try {
+        if (!alreadyCounted) sessionStorage.setItem(sessionFlag, '1');
+        localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(localStore));
+      } catch (e) {}
+
+      const dEl = document.getElementById('visitorCountDaily');
+      const mEl = document.getElementById('visitorCountMonthly');
+      const yEl = document.getElementById('visitorCountYearly');
+      if (dEl) dEl.textContent = Number(dailyCount).toLocaleString();
+      if (mEl) mEl.textContent = Number(monthlyCount).toLocaleString();
+      if (yEl) yEl.textContent = Number(yearlyCount).toLocaleString();
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    function initApp() {
+      // Restore saved theme (defaults to 'light')
+      let savedTheme = 'light';
+      try {
+        const stored = localStorage.getItem(THEME_PREF_KEY) || localStorage.getItem('recovery_theme');
+        if (['light', 'sepia', 'dark'].includes(stored)) {
+          savedTheme = stored;
+        }
+      } catch (e) {}
+      setTheme(savedTheme);
+
+      // Restore font scale
+      try {
+        const savedScale = parseInt(localStorage.getItem('recovery_font_scale_v1'), 10);
+        if (!isNaN(savedScale) && savedScale >= 0 && savedScale <= 3) {
+          currentFontScale = savedScale;
+          document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
+          document.body.classList.add(`reading-scale-${currentFontScale}`);
+        }
+      } catch (e) {}
+
+      purgeLegacyCaches();
+      updateTodayHeader();
+      pickRandomQuote();
+      loadAllReadingsForDate(activeDateKey, false);
+      renderSavedReadingsArchive();
+      loadNoteForDate(activeDateKey);
+      renderSavedNotesArchive();
+      initVisitorsCounter();
+      scheduleMidnightRollover();
+
+      const journalTa = document.getElementById('journalTextarea');
+      if (journalTa) {
+        let autoSaveTimer = null;
+        journalTa.addEventListener('input', () => {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => saveCurrentJournalNote(false), 600);
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
