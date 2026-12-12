@@ -6,6 +6,8 @@
   <title>Daily Recovery Readings</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for valid, spec-compliant .docx generation -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- Pre-paint Theme Restoration (defaults to Light mode, persists user selection across visits) -->
   <script>
     (function () {
@@ -712,7 +714,6 @@
     // 1. CONFIGURATION, CONSTANTS & STATE
     // =========================================================================
     const AA_SOURCE_URL = 'https://www.aahappyhour.com/aa-daily-readings/';
-    const RECOVERY_READINGS_URL = 'https://www.recoveryreadings.com/';
     const JFT_SOURCE_URL = 'https://jft.na.org/';
     const CACHE_PREFIX = 'recovery_readings_cache_v27_';
     const OVERRIDE_PREFIX = 'recovery_readings_override_v27_';
@@ -752,7 +753,6 @@
 
     let activeJournalDateKey = activeDateKey;
     let expandedSavedNoteDates = new Set();
-    let appInitialized = false;
 
     // =========================================================================
     // 2. DATE HELPERS & MIDNIGHT ROLLOVER
@@ -766,8 +766,8 @@
     }
 
     function formatDateKeyLong(dateKey) {
-      const [y, m, d] = String(dateKey || getTodayDateKey()).split('-').map(Number);
-      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
       return dt.toLocaleDateString('en-US', {
         weekday: 'long',
         month: 'long',
@@ -881,10 +881,10 @@
     }
 
     // =========================================================================
-    // 4. DAILY RECOVERY WISDOM QUOTES (174 UNIQUE DEDUPLICATED QUOTES)
+    // 4. DEDUPLICATED DAILY RECOVERY WISDOM QUOTES & SAVED QUOTES ARCHIVE
     // =========================================================================
     const RAW_CURATED_QUOTES = [
-      // Original 20 Curated Fellowship & Recovery Quotes
+      // Core Fellowship & Recovery Wisdom
       { text: 'One day at a time.', source: 'Recovery Fellowship Wisdom' },
       { text: 'First things first.', source: 'Recovery Fellowship Wisdom' },
       { text: 'Progress, not perfection.', source: 'Recovery Fellowship Wisdom' },
@@ -906,7 +906,7 @@
       { text: 'Pause when agitated or doubtful, and ask for the right thought or action.', source: 'Alcoholics Anonymous, p. 87' },
       { text: 'Just for today I will try to live through this day only, and not tackle my whole life problem at once.', source: 'Just for Today' },
 
-      // Link 1: Recovered.org — 100 Inspiring Recovery Quotes
+      // Recovered.org — Recovery Quotes
       { text: "Addiction, at its worst, is akin to having Stockholm Syndrome. You're like a hostage who has developed an irrational affection for your captor. They can abuse you, torture you, even threaten to kill you, and you'll remain inexplicably and disturbingly loyal.", source: 'Anne Clendening, writer and yoga instructor' },
       { text: 'An addict is someone who uses their body to tell society that something is wrong.', source: 'Stella Adler, actress' },
       { text: 'Asking for help is really the beginning of any sort of recovery process.', source: 'Marc Maron, comedian' },
@@ -918,6 +918,8 @@
       { text: 'I really mean when I say my biggest fear in early recovery was that I would never have fun again. The beautiful truth is that recovery has given me freedom and the confidence to go out in the world and leave my own mark.', source: 'Tom Stoddart, photojournalist' },
       { text: "Recovery is not simple abstinence. It's about healing the brain, remembering how to feel, learning how to make good decisions, becoming the kind of person who can engage in healthy relationships, cultivating the willingness to accept help from others, daring to be honest, and opening up to doing.", source: 'Debra Jay, addiction specialist' },
       { text: "Being a drug addict in recovery is actually a great place to be because you're forced to be looking at the rancid layers of the onion that you've been carrying around for a lifetime. Whatever degree of struggle it offers me, I'm actually grateful for. It keeps me working towards change, it gives me the desire for change.", source: 'Anthony Kiedis, rockstar' },
+
+      // Recovered.org — Addiction Quotes
       { text: 'If you can quit for a day, you can quit for a lifetime.', source: 'Benjamin Alire Sáenz, writer' },
       { text: "The initial journey towards sobriety is a delicate balance between insight into one's desire for escape and abstinence from one's addiction.", source: 'Debra L. Kaplan, therapist' },
       { text: 'All the suffering, stress, and addiction comes from not realizing you already are what you are looking for.', source: 'Jon Kabat-Zinn, doctor and author' },
@@ -928,6 +930,8 @@
       { text: "That inner dialogue proves to us, 'You're not capable of change. You are weak. You're staying stuck.' And when you break that cycle, the empowerment that comes out of it, that says, 'I'm not weak, I'm actually strong, I've proven to myself that I am capable of change,' and I believe people are capable of big changes.", source: 'Drew Barrymore, actress' },
       { text: 'People who go through rehab or a halfway house walk a tough road together and not all of them make it. We knew we faced a powerful adversary that demanded respect. Unlike combat, the adversary was inside us.', source: 'Rob Delaney, comedian and actor' },
       { text: "As I've had to remind myself, if you have a problem, getting help is a sign of courage, not weakness or failure. With acceptance and humility, I continue to avail myself with the help of so many people and I am grateful to all those who are there for me. I hope down the road I can offer an example to others who are struggling.", source: 'Ben Affleck, actor' },
+
+      // Recovered.org — Celebrity Recovery Quotes
       { text: "I change when I'm drunk. I'm one of those people who changes… There is something in any person who drinks in a way that's clearly not good for them, something that is attracted to that chaos.", source: 'Daniel Radcliffe, actor' },
       { text: "Getting sober was the single bravest thing I've ever done, and will ever do, in my life. Being courageous enough to acknowledge it privately with my family and friends. Working really hard at solidifying it, getting support around it, and being healthy. And then talking about it publicly. That is the single greatest accomplishment of my life.", source: 'Jamie Lee Curtis, actress' },
       { text: 'The idea that the creative endeavor and mind-altering substances are entwined is one of the great pop-intellectual myths of our time… Substance abusing writers are just substance abusers—common garden variety drunks and druggies, in other words.', source: 'Stephen King, writer' },
@@ -937,6 +941,8 @@
       { text: "Like, at first it's fine and you think you have a dark side – it's exciting – and then you realize the dark side wins every time if you decide to indulge in it.", source: 'Lana Del Rey, singer-songwriter' },
       { text: "I don't drink or do drugs anymore. I realized I wasn't going to live up to my potential, and that scared the hell out of me. I thought, 'Wow, I'm actually gonna ruin my life. I'm really gonna ruin it.'", source: 'Bradley Cooper, actor and filmmaker' },
       { text: "I got sober. I stopped killing myself with alcohol. I began to think: 'Wait a minute – if I can stop doing this, what are the possibilities?' And slowly it dawned on me that it was maybe worth the risk.", source: 'Craig Ferguson, television host' },
+
+      // Recovered.org — Sobriety Quotes
       { text: "Your best days are ahead of you. The movie starts when the guy gets sober and puts his life back together; it doesn't end there.", source: 'Bucky Sinister, author' },
       { text: "Somebody once asked me how I define sobriety, and my response was 'liberation from dependence'.", source: 'Leslie Jamison, author' },
       { text: "Being in recovery has given me everything of value that I have in my life. Integrity, honesty, fearlessness, faith, a relationship with God, and most of all gratitude. It's given me a beautiful family and an amazing career. I'm under no illusions where I would be without the gift of alcoholism and the chance to recover from it.", source: 'Rob Lowe, actor' },
@@ -945,6 +951,8 @@
       { text: '[Without sobriety] I would never be sitting here with you, no way, no chance. I never would have been able to have the relationships that I do. I never would have been able to take care of my father the way I did when he was sick. So many things.', source: 'Bradley Cooper, actor and filmmaker' },
       { text: 'Getting sober is a radically creative act.', source: 'Meredith Bell, author' },
       { text: "I think it's important for me to show the world that sobriety hasn't made me soft. I'm on a mission to prove I'm still a nutcase.", source: 'Steve-O, television personality' },
+
+      // Recovered.org — Alcoholism Quotes
       { text: 'First you take a drink, then the drink takes a drink, then the drink takes you.', source: 'F. Scott Fitzgerald, author' },
       { text: "I once heard a sober alcoholic say that drinking never made him happy, but it made him feel like he was going to be happy in about fifteen minutes. That was exactly it, and I couldn't understand why the happiness never came, couldn't see that alcohol kept me trapped in a world of illusion, procrastination, paralysis. I lived always in the future, never in the present. Next time, next time! Next time I drank it would be different, next time it would make me feel good again. And all my efforts were doomed because already drinking hadn't made me feel good in years.", source: 'Heather King, author' },
       { text: "I wanted a drink [because] I didn't want to feel what I was feeling, and a voice within was telling me that I needed a drink, that I couldn't bear it without it. But that voice is a liar. You can always bear the pain. It'll hurt, it'll burn like acid in an open wound, but you can stand it. And, as long as you can make yourself go on choosing the pain over the relief, you can keep going.", source: 'Lawrence Block, author' },
@@ -952,21 +960,25 @@
       { text: "When was the last time you woke up and wished you'd had just one more drink the night before? I have never regretted not drinking. Say this to yourself, and you'll get through anything.", source: 'Meredith Bell, author' },
       { text: 'When I was growing up, when I thought of an alcoholic, I thought of some toothless old guy in a trench coat in a basement somewhere. I just never thought that would apply to me. That type of stigma kept me from getting the help that I needed when I knew I needed it.', source: 'Joe Manganiello, actor' },
       { text: 'I was mad at that bottle. At how it allowed me to stay complacent and numb.', source: 'Jessica Simpson, singer' },
-      { text: "For people who drink too much, the problem isn't really about booze. It's about an inability to deal with life... What giving up booze does is allow you to look at yourself through an untainted mirror for the first time.", source: 'Colin Farrell, actor' },
+      { text: "For people who drink too much, the problem isn't really about booze. It's about an inability to deal with life ... What giving up booze does is allow you to look at yourself through an untainted mirror for the first time.", source: 'Colin Farrell, actor' },
       { text: "Rehab isn't what finally got me sober. It was nearly losing everything and finally seeing that whatever benefit I thought alcohol gave me was outweighed by what it would cost me… 'You're removing the capacity to be present, not just in the bad moments.' You're numbing the good feelings. You're numbing everything. It's profoundly selfish.", source: 'Elizabeth Vargas, television journalist' },
       { text: 'Alcoholism is a devastating, potentially fatal disease. The primary symptom of having it is telling everyone—including yourself—that you are not an alcoholic.', source: 'Herbert L. Gravitz & Julie D. Bowden, authors' },
       { text: "It's been said that alcoholics are egomaniacs with low self-esteem. It's the perfect description. Being larger than life and yet your pride is crushed with self-loathing.", source: 'Gary Oldman, actor' },
       { text: "I think once I made up my mind that I was allergic to alcohol, and that's what I learned, it made sense to me. And I think it was kind of pointed out that you know if you were allergic to strawberries, you wouldn't eat strawberries. And that made sense to me.", source: 'Betty Ford' },
+
+      // Recovered.org — Drug Abuse Quotes
       { text: 'At first, addiction is maintained by pleasure, but the intensity of the pleasure gradually diminishes and addiction is then maintained by the avoidance of pain.', source: 'Frank Tallis, psychologist' },
       { text: 'I used to think a drug addict was someone who lived on the far edges of society. Wild-eyed, shaven-headed and living in a filthy squat. That was until I became one.', source: 'Cathryn Kemp, writer' },
       { text: "Most addicts I have talked to report a similar experience. They did not start using drugs for any reason they can remember. They just drifted along until they got hooked. If you have never been addicted, you can have no clear idea what it means to need junk with the addict's special need. You don't decide to be an addict. One morning you wake up sick and you're an addict.", source: 'William S. Burroughs, writer' },
-      { text: 'Drugs are a waste of time. They destroy your memory and your self-respect and everything that goes along with your self-esteem.', source: 'Kurt Cobain, rockstar' },
+      { text: 'Drugs are a waste of time. They destroy your memory and your self-respect and everything that goes along with your self esteem.', source: 'Kurt Cobain, rockstar' },
       { text: 'People use drugs, legal and illegal, because their lives are intolerably painful or dull. They hate their work and find no rest in their leisure. They are estranged from their families and their neighbors. It should tell us something that in healthy societies drug use is celebrative, convivial, and occasional, whereas among us it is lonely, shameful, and addictive. We need drugs, apparently, because we have lost each other.', source: 'Wendell Berry, writer' },
       { text: 'Not all addictions are rooted in abuse or trauma, but I do believe they can all be traced to painful experience. A hurt is at the center of all addictive behaviors.', source: 'Gabor Maté, doctor and addiction expert' },
       { text: "I've wanted to feel pleasure to the point of insanity. They call it getting high because it's wanting to know that higher level, that godlike level. You want to touch the heavens, you want to feel glory and euphoria, but the trick is it takes work. You can't buy it, you can't get it on a street corner, you can't steal it or inject it or shove it up your ass, you have to earn it.", source: 'Anthony Kiedis, rockstar' },
       { text: "There's not a drug on Earth that can make life meaningful.", source: 'Sarah Kane, playwright' },
       { text: 'People always want to ask me about my drug problem—I never had a drug problem; I had a self-esteem problem!', source: 'Gloria Gaynor, singer' },
       { text: "That's at least in part why I ingested chemical waste—it was a kind of desire to abbreviate myself. To present the CliffNotes of the emotional me, as opposed to the twelve-column read. I used to refer to my drug use as putting the monster in the box. I wanted to be less, so I took more—simple as that.", source: 'Carrie Fisher, actress' },
+
+      // Recovered.org — Daily Quotes & Mantras
       { text: "You're not responsible for your disease, but you are responsible for your behavior.", source: 'Daily Recovery Mantra' },
       { text: 'Sobriety is a journey, not a destination.', source: 'Daily Recovery Mantra' },
       { text: 'I can change my story.', source: 'Daily Recovery Mantra' },
@@ -977,6 +989,8 @@
       { text: 'I am becoming who I want to be.', source: 'Daily Recovery Mantra' },
       { text: 'I am worthy of inner peace.', source: 'Daily Recovery Mantra' },
       { text: 'I accept myself completely.', source: 'Daily Recovery Mantra' },
+
+      // Recovered.org — Quotes for Self-Love
       { text: 'One of the hardest things was learning that I was worth recovery.', source: 'Demi Lovato, actress and singer' },
       { text: 'I have come to believe that caring for myself is not self-indulgent. Caring for myself is an act of survival.', source: 'Audre Lorde, writer and womanist' },
       { text: 'The real difficulty is to overcome how you think about yourself.', source: 'Maya Angelou, poet and activist' },
@@ -987,6 +1001,8 @@
       { text: 'Lighten up on yourself. No one is perfect. Gently accept your humanness.', source: 'Deborah Day, author' },
       { text: 'Forgiving yourself, believing in yourself, and choosing to love yourself are the best gifts one could receive.', source: 'Brittany Burgunder, author' },
       { text: 'Self-care is never a selfish act—it is simply good stewardship of the only gift I have, the gift I was put on earth to offer to others.', source: 'Parker Palmer, writer and speaker' },
+
+      // Recovered.org — Quotes for Finding Strength
       { text: 'We do not have to become heroes overnight. Just a step at a time, meeting each thing that comes up, seeing it is not as dreadful as it appeared, discovering we have the strength to stare it down.', source: 'Eleanor Roosevelt, first lady' },
       { text: 'When everything seems to be going against you, remember that the airplane takes off against the wind, not with it.', source: 'Henry Ford, founder of Ford Motor Company' },
       { text: "Sometimes when in a dark place you think you've been buried, when actually you've been planted.", source: 'Christine Caine, author' },
@@ -997,8 +1013,10 @@
       { text: "We don't even know how strong we are until we are forced to bring that hidden strength forward.", source: 'Isabel Allende, writer' },
       { text: 'Strength does not come from winning. Your struggles develop your strengths. When you go through hardships and decide not to surrender, that is strength.', source: 'Arnold Schwarzenegger, actor and politician' },
       { text: "The human capacity for burden is like bamboo—far more flexible than you'd ever believe at first glance.", source: 'Jodi Picoult, writer' },
+
+      // Recovered.org — Quotes for Helping Others
       { text: "I've been the lead in movies, on television shows and nominated for Emmy. But the best thing I can say about me is that people who can't stop drinking come up to me and say, 'Can you help me?' And I can say, 'Yes.'", source: 'Matthew Perry, actor' },
-      { text: "Your addiction is not you, but it feels like you because you've spent so much intimate time together.", source: 'Toni Sorenson' },
+      { text: 'Your addiction is not you, but it feels like you because you’ve spent so much intimate time together.', source: 'Toni Sorenson' },
       { text: 'The healthy person finds happiness in helping others. Thus, for him, unselfishness is selfish.', source: 'Alcoholics Anonymous (AA) saying' },
       { text: 'The best way to find yourself is to lose yourself in the service of others.', source: 'Mahatma Gandhi' },
       { text: 'Set your heart on doing good. Do it over and over again, and you will be filled with joy.', source: 'Buddha' },
@@ -1008,7 +1026,7 @@
       { text: 'If you light a lamp for somebody, it will also brighten your path.', source: 'Buddha' },
       { text: 'Dare to reach out your hand into the darkness, to pull another hand into the light.', source: 'Norman B. Rice, politician' },
 
-      // Link 2: Livengrin.org — 30 Inspiring Addiction Recovery Quotes for Families (clipped words restored)
+      // Livengrin.org — Family Support, Resilience & Caregiver Wisdom (unique additions)
       { text: 'Recovery is an ongoing process, for both the addict and his or her family. In recovery, there is hope. And hope is a wonderful thing.', source: 'Dean Dauphinais' },
       { text: 'The great thing in this world is not so much where we are, but in what direction we are moving.', source: 'Oliver Wendell Holmes' },
       { text: 'Hope is being able to see that there is light despite all of the darkness.', source: 'Desmond Tutu' },
@@ -1022,10 +1040,9 @@
       { text: 'To love someone is to see all of their magic, and to remind them of it when they have forgotten.', source: 'Unknown' },
       { text: 'Every strike brings me closer to the next home run.', source: 'Babe Ruth' },
       { text: "It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.", source: 'Rocky Balboa' },
-      { text: 'Grit is living life like it’s a marathon, not a sprint.', source: 'Angela Duckworth' },
+      { text: "Grit is living life like it's a marathon, not a sprint.", source: 'Angela Duckworth' },
       { text: 'We are hard-pressed on every side, but not crushed; perplexed, but not in despair.', source: '2 Corinthians 4:8' },
-      { text: 'The initial journey towards recovery is often a difficult one, but it’s a journey that is well worth taking.', source: 'Unknown' },
-      { text: "Recovery is not a destination. It's a journey, and every step counts.", source: 'Unknown' },
+      { text: "The initial journey towards recovery is often a difficult one, but it's a journey that is well worth taking.", source: 'Unknown' },
       { text: "Empathy is simply listening, holding space, withholding judgment, emotionally connecting, and communicating that incredibly healing message of 'You're not alone.'", source: 'Brené Brown' },
       { text: 'You cannot save people. You can only love them.', source: 'Anaïs Nin' },
       { text: 'Boundaries are the distance at which I can love you and me simultaneously.', source: 'Prentis Hemphill' },
@@ -1033,7 +1050,7 @@
       { text: 'Sometimes the most brave thing you can do is ask for help.', source: 'Unknown' },
       { text: 'You are enough. You have always been enough.', source: 'Unknown' },
 
-      // Link 3: Alpha Rus Health — 38 Quotes for People in Recovery (typos fixed & deduplicated)
+      // Alpha Rus Health — 38 Quotes for People in Recovery (unique additions)
       { text: 'Success is the sum of small efforts, repeated day-in and day-out.', source: 'Robert Collier' },
       { text: 'Our greatest glory is not in never falling, but in rising up every time we fail.', source: 'Ralph Waldo Emerson' },
       { text: 'Every worthy act is difficult. Ascent is always difficult. Descent is easy and often slippery.', source: 'Mahatma Gandhi' },
@@ -1061,66 +1078,34 @@
       { text: "My recovery must come first so that everything I love in life doesn't have to come last.", source: 'Unknown' },
       { text: "Don't let the past steal your present.", source: 'Cherríe Moraga' },
       { text: 'Recovery is an acceptance that your life is in shambles, and you have to change it.', source: 'Jamie Lee Curtis' },
-      { text: 'I think that the power is in the principle. The principle of moving forward, as though you have the confidence to move forward, eventually gives you confidence when you look back and see what you’ve done.', source: 'Robert Downey Jr.' },
+      { text: 'Recovery is about progression, not perfection.', source: 'Unknown' },
       { text: 'I am not defined by my relapses but by my decision to remain in recovery despite them.', source: 'Unknown' },
       { text: 'Though no one can go back and make a brand-new start, anyone can start from now and make a brand-new ending.', source: 'Carl Bard' }
     ];
 
-    // Deduplicate quotes by normalized text and prefix signature so zero exact or near-duplicates ever appear
+    // Deduplicate quotes by normalized text so zero duplicates can ever appear
     const CURATED_QUOTES = (() => {
-      const seenExact = new Set();
-      const seenPrefix = new Set();
-      const unique = [];
-      for (const q of RAW_CURATED_QUOTES) {
-        const cleanText = String(q.text || '')
-          .replace(/[\u2018\u2019]/g, "'")
-          .replace(/[\u201C\u201D]/g, '"')
-          .replace(/\s+/g, ' ')
+      const seen = new Set();
+      return RAW_CURATED_QUOTES.filter((q) => {
+        const key = q.text
+          .toLowerCase()
+          .replace(/[’‘]/g, "'")
+          .replace(/[“”]/g, '"')
+          .replace(/[^a-z0-9]+/g, ' ')
           .trim();
-        const normalized = cleanText.toLowerCase().replace(/[^a-z0-9]+/g, '');
-        if (!cleanText || seenExact.has(normalized)) continue;
-
-        const prefixSig = normalized.length >= 65 ? normalized.slice(0, 65) : normalized;
-        if (normalized.length >= 65 && seenPrefix.has(prefixSig)) continue;
-
-        seenExact.add(normalized);
-        if (normalized.length >= 65) seenPrefix.add(prefixSig);
-        unique.push({
-          text: cleanText,
-          source: String(q.source || 'Recovery Fellowship Wisdom').replace(/\s+/g, ' ').trim()
-        });
-      }
-      return unique;
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
     })();
 
-    function pickRandomQuote() {
-      if (!CURATED_QUOTES.length) return;
-      let idx = Math.floor(Math.random() * CURATED_QUOTES.length);
-      if (CURATED_QUOTES.length > 1 && idx === lastQuoteIndex) {
-        idx = (idx + 1) % CURATED_QUOTES.length;
-      }
-      lastQuoteIndex = idx;
-      currentQuoteObj = CURATED_QUOTES[idx];
-
-      const qEl = document.getElementById('quoteText');
-      const sEl = document.getElementById('quoteSource');
-      if (qEl) qEl.textContent = `"${currentQuoteObj.text}"`;
-      if (sEl) sEl.textContent = currentQuoteObj.source;
-      updateSaveQuoteButtonState();
-    }
-
-    function copyCurrentQuote() {
-      copyTextToClipboard(`"${currentQuoteObj.text}" — ${currentQuoteObj.source}`, 'Quote copied');
-    }
-
-    // =========================================================================
-    // 4B. SAVED QUOTES ARCHIVE (COLLAPSED BY DEFAULT)
-    // =========================================================================
-    function getQuoteId(quoteObj) {
-      return String(quoteObj?.text || '')
+    function normalizeQuoteKey(text) {
+      return String(text || '')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '')
-        .slice(0, 96);
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
     }
 
     function getSavedQuotesList() {
@@ -1140,21 +1125,22 @@
     }
 
     function isQuoteSaved(quoteObj) {
-      const id = getQuoteId(quoteObj);
-      if (!id) return false;
-      return getSavedQuotesList().some((item) => item.id === id);
+      const key = normalizeQuoteKey(quoteObj?.text);
+      if (!key) return false;
+      return getSavedQuotesList().some((q) => q.id === key);
     }
 
     function updateSaveQuoteButtonState() {
       const btn = document.getElementById('saveQuoteBtn');
-      const label = document.getElementById('saveQuoteLabel');
       const icon = document.getElementById('saveQuoteIcon');
+      const label = document.getElementById('saveQuoteLabel');
       if (!btn) return;
+
       const saved = isQuoteSaved(currentQuoteObj);
       if (saved) {
         btn.style.backgroundColor = 'var(--accent-soft)';
         btn.style.color = 'var(--accent)';
-        if (label) label.textContent = 'Saved';
+        if (label) label.textContent = 'Saved Quote';
         if (icon) icon.setAttribute('fill', 'currentColor');
       } else {
         btn.style.backgroundColor = 'var(--bg-subtle)';
@@ -1165,24 +1151,24 @@
     }
 
     function toggleSaveCurrentQuote() {
-      if (!currentQuoteObj || !currentQuoteObj.text) return;
+      const key = normalizeQuoteKey(currentQuoteObj?.text);
+      if (!key) return;
       const list = getSavedQuotesList();
-      const id = getQuoteId(currentQuoteObj);
-      const existingIndex = list.findIndex((entry) => entry.id === id);
+      const existingIdx = list.findIndex((q) => q.id === key);
 
-      if (existingIndex !== -1) {
-        list.splice(existingIndex, 1);
+      if (existingIdx !== -1) {
+        list.splice(existingIdx, 1);
         setSavedQuotesList(list);
         updateSaveQuoteButtonState();
         renderSavedQuotesArchive();
         showToast('Removed from Saved Quotes');
       } else {
         list.unshift({
-          id,
+          id: key,
           text: currentQuoteObj.text,
           source: currentQuoteObj.source || 'Recovery Fellowship Wisdom',
-          dateKey: activeDateKey,
-          formattedDate: formatDateKeyLong(activeDateKey),
+          savedDateKey: getTodayDateKey(),
+          formattedSavedDate: formatDateKeyLong(getTodayDateKey()),
           savedAt: new Date().toISOString()
         });
         setSavedQuotesList(list);
@@ -1213,15 +1199,17 @@
       }
     }
 
-    function copySavedQuoteById(id) {
-      const found = getSavedQuotesList().find((entry) => entry.id === id);
-      if (!found) return;
-      copyTextToClipboard(`"${found.text}" — ${found.source}`, 'Saved quote copied');
+    function copySavedQuoteByIndex(idx) {
+      const list = getSavedQuotesList();
+      const item = list[idx];
+      if (!item) return;
+      copyTextToClipboard(`"${item.text}" — ${item.source}`, 'Saved quote copied');
     }
 
-    function promptRemoveSavedQuote(id, btn) {
+    function promptRemoveSavedQuote(idx, btn) {
       if (btn.dataset.confirming === '1') {
-        const list = getSavedQuotesList().filter((entry) => entry.id !== id);
+        const list = getSavedQuotesList();
+        list.splice(idx, 1);
         setSavedQuotesList(list);
         updateSaveQuoteButtonState();
         renderSavedQuotesArchive();
@@ -1239,42 +1227,59 @@
     }
 
     function renderSavedQuotesArchive() {
-      const allSaved = getSavedQuotesList();
+      const list = getSavedQuotesList();
       const badge = document.getElementById('savedQuotesCountBadge');
-      if (badge) badge.textContent = String(allSaved.length);
+      if (badge) badge.textContent = String(list.length);
 
       const listEl = document.getElementById('savedQuotesList');
       if (!listEl) return;
 
-      if (!allSaved.length) {
-        listEl.innerHTML = `<p class="text-xs sm:text-sm text-[var(--text-muted)] italic py-2">No saved quotes yet. Click "Save Quote" in the daily quote box above to keep your favorites here.</p>`;
+      if (!list.length) {
+        listEl.innerHTML = `<p class="text-xs sm:text-sm text-[var(--text-muted)] italic py-2">No saved quotes yet. Click "Save Quote" in the daily quote box at the top of the page to keep your favorites here.</p>`;
         return;
       }
 
-      listEl.innerHTML = allSaved.map((entry) => {
-        const savedDateLabel = entry.formattedDate || (entry.dateKey ? formatDateKeyLong(entry.dateKey) : '');
-        return `
-          <div class="rounded-xl surface-subtle p-4 space-y-2">
-            <blockquote class="font-serif-reading italic text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
-              &ldquo;${escapeHtml(entry.text)}&rdquo;
-            </blockquote>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="text-xs font-medium text-[var(--text-muted)]">
-                <span>${escapeHtml(entry.source || 'Recovery Fellowship Wisdom')}</span>
-                ${savedDateLabel ? `<span class="mx-1.5">&bull;</span><span>Saved ${escapeHtml(savedDateLabel)}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-2.5 text-xs">
-                <button type="button" onclick="copySavedQuoteById('${entry.id}')" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
-                  Copy
-                </button>
-                <button type="button" onclick="promptRemoveSavedQuote('${entry.id}', this)" class="font-medium text-[var(--text-muted)] hover:text-rose-500 cursor-pointer">
-                  Remove
-                </button>
-              </div>
+      listEl.innerHTML = list.map((item, idx) => `
+        <div class="rounded-xl surface-subtle p-4 space-y-2.5">
+          <blockquote class="font-serif-reading italic text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
+            "${escapeHtml(item.text)}"
+          </blockquote>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="text-xs text-[var(--text-muted)]">
+              <span class="font-medium text-[var(--text-secondary)]">${escapeHtml(item.source)}</span>
+              ${item.formattedSavedDate ? `<span class="mx-1.5">&bull;</span><span>Saved ${escapeHtml(item.formattedSavedDate)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <button type="button" onclick="copySavedQuoteByIndex(${idx})" class="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                Copy
+              </button>
+              <button type="button" onclick="promptRemoveSavedQuote(${idx}, this)" class="font-medium text-[var(--text-muted)] hover:text-rose-500 cursor-pointer">
+                Remove
+              </button>
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
+    }
+
+    function pickRandomQuote() {
+      if (!CURATED_QUOTES.length) return;
+      let idx = Math.floor(Math.random() * CURATED_QUOTES.length);
+      if (CURATED_QUOTES.length > 1 && idx === lastQuoteIndex) {
+        idx = (idx + 1) % CURATED_QUOTES.length;
+      }
+      lastQuoteIndex = idx;
+      currentQuoteObj = CURATED_QUOTES[idx];
+
+      const qEl = document.getElementById('quoteText');
+      const sEl = document.getElementById('quoteSource');
+      if (qEl) qEl.textContent = `"${currentQuoteObj.text}"`;
+      if (sEl) sEl.textContent = currentQuoteObj.source;
+      updateSaveQuoteButtonState();
+    }
+
+    function copyCurrentQuote() {
+      copyTextToClipboard(`"${currentQuoteObj.text}" — ${currentQuoteObj.source}`, 'Quote copied');
     }
 
     // =========================================================================
@@ -1297,17 +1302,13 @@
       } catch (e) {}
     }
 
-    function stripMarkdownLinksAndSyntax(str) {
-      return String(str || '')
+    function cleanRawLine(line, cardKey) {
+      let s = String(line || '')
         .replace(/\u00A0/g, ' ')
-        .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
         .replace(/[*>#\\]+/g, '')
         .trim();
-    }
 
-    function cleanRawLine(line, cardKey) {
-      let s = stripMarkdownLinksAndSyntax(line);
       if (!s) return '';
 
       if (cardKey === 'jft') {
@@ -1319,7 +1320,6 @@
         s = s.replace(/_/g, ' ');
       }
 
-      // Strip leading or standalone date strings
       const fullDatePrefix = new RegExp(
         `^(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?\\s*(?:[-–—:|•]\\s*)?`,
         'i'
@@ -1335,7 +1335,6 @@
 
       s = s.replace(fullDatePrefix, '').replace(numericDatePrefix, '').trim();
 
-      // Strip trailing date strings on title lines (e.g., "Fear of Change - December 12, 2026")
       const trailingDateRegex = new RegExp(
         `\\s*[-–—|•]\\s*(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?$`,
         'i'
@@ -1355,13 +1354,12 @@
         'twenty four hours a day',
         '24 hours a day',
         'daily reflections',
-        'daily reflection',
         'as bill sees it',
         'just for today'
       ];
       if (commonTopHeadings.includes(norm)) return true;
       if (cardKey === 'tfh' && (norm === 'twenty-four hours a day' || norm === 'twenty four hours a day' || norm === '24 hours a day')) return true;
-      if (cardKey === 'dr' && (norm === 'daily reflections' || norm === 'daily reflection')) return true;
+      if (cardKey === 'dr' && norm === 'daily reflections') return true;
       if (cardKey === 'absi' && norm === 'as bill sees it') return true;
       if (cardKey === 'jft' && norm === 'just for today') return true;
       return false;
@@ -1401,7 +1399,6 @@
         cleanedLines.push(cleaned);
       }
 
-      // For JFT, merge standalone "Page NNN" line into the first meditation title line
       if (cardKey === 'jft' && cleanedLines.length >= 2) {
         const first = cleanedLines[0];
         const second = cleanedLines[1];
@@ -1419,13 +1416,11 @@
       for (let i = 0; i < cleanedLines.length; i++) {
         let line = cleanedLines[i];
 
-        // First line in Daily Reflections or Just for Today acts as the meditation title line
         if (i === 0 && (cardKey === 'dr' || cardKey === 'jft') && line.length <= 120 && !/[.!?]$/.test(line)) {
           items.push({ type: 'subheading', text: line });
           continue;
         }
 
-        // Split inline "Just for Today: <text>" so "Just for Today:" becomes a title subheading
         if (cardKey === 'jft' && /^Just\s+for\s+Today\s*:/i.test(line)) {
           const rest = line.replace(/^Just\s+for\s+Today\s*:\s*/i, '').trim();
           items.push({ type: 'subheading', text: 'Just for Today:' });
@@ -1494,169 +1489,101 @@
     }
 
     // =========================================================================
-    // 6. SILENT MULTI-PROXY FETCHING & SECTION SPLITTING
+    // 6. SILENT MULTI-PROXY FETCHING (AA HAPPY HOUR & NA JUST FOR TODAY)
     // =========================================================================
     function extractTextFromHtml(htmlString) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, 'text/html');
       doc.querySelectorAll('script, style, nav, header, footer, noscript, iframe, form, button, svg').forEach((n) => n.remove());
-
       const blocks = [];
-      const blockTags = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'LI', 'BLOCKQUOTE', 'TD', 'TH', 'DIV', 'SECTION', 'ARTICLE']);
-
-      function pushLinesFromText(raw) {
-        String(raw || '')
-          .split(/\r?\n/)
-          .map((l) => l.replace(/\s+/g, ' ').trim())
-          .filter(Boolean)
-          .forEach((l) => {
-            if (blocks[blocks.length - 1] !== l) {
-              blocks.push(l);
-            }
-          });
-      }
+      const seen = new Set();
 
       function walk(node) {
-        if (!node) return;
-        if (node.nodeType === Node.TEXT_NODE) {
-          const txt = node.nodeValue.replace(/\s+/g, ' ').trim();
-          if (txt && blocks[blocks.length - 1] !== txt) {
+        if (!node || node.nodeType !== 1) return;
+        const tag = node.tagName;
+        const isLeafBlock =
+          /^H[1-6]$/.test(tag) ||
+          tag === 'P' ||
+          tag === 'LI' ||
+          tag === 'BLOCKQUOTE' ||
+          ((tag === 'DIV' || tag === 'SPAN' || tag === 'TD' || tag === 'ARTICLE' || tag === 'SECTION') &&
+            !node.querySelector('h1, h2, h3, h4, h5, h6, p, li, blockquote, div, table'));
+
+        if (isLeafBlock) {
+          const txt = node.textContent.replace(/\s+/g, ' ').trim();
+          if (txt && !seen.has(`${tag}:${txt}`)) {
+            seen.add(`${tag}:${txt}`);
             blocks.push(txt);
           }
           return;
         }
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-        const tag = node.tagName;
-        if (tag === 'BR') return;
-
-        let hasBlockChild = false;
-        for (let i = 0; i < node.children.length; i++) {
-          if (blockTags.has(node.children[i].tagName)) {
-            hasBlockChild = true;
-            break;
-          }
-        }
-
-        if (!hasBlockChild && blockTags.has(tag)) {
-          const clone = node.cloneNode(true);
-          clone.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
-          pushLinesFromText(clone.textContent);
-          return;
-        }
-
-        for (let i = 0; i < node.childNodes.length; i++) {
-          walk(node.childNodes[i]);
+        for (const child of node.children) {
+          walk(child);
         }
       }
 
-      walk(doc.body || doc.documentElement);
+      if (doc.body) {
+        walk(doc.body);
+      }
       return blocks.join('\n');
     }
 
-    function normalizeHeaderProbe(line) {
-      let s = stripMarkdownLinksAndSyntax(line)
-        .replace(/^[\s\-–—•*_]+/, '')
-        .replace(/[_]+/g, ' ')
-        .replace(/\s+/g, ' ')
+    function canonicalizeAaSectionHeading(rawLine) {
+      let s = String(rawLine || '')
+        .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
+        .replace(/^[\s>*#\-–—•\d.)]+/, '')
+        .replace(/[*_`]+/g, '')
         .trim();
 
-      const leadingDateRegex = new RegExp(
-        `^(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?\\s*[-–—:|•]\\s*`,
-        'i'
-      );
       const trailingDateRegex = new RegExp(
         `\\s*(?:[-–—:|•]\\s*)?(?:${DAY_PATTERN}[,\\s]+)?${MONTH_PATTERN}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:[,\\s]+\\d{4})?$`,
         'i'
       );
-      s = s.replace(leadingDateRegex, '').replace(trailingDateRegex, '').replace(/[:\-–—.]+$/, '').trim();
-      return s;
-    }
+      s = s.replace(trailingDateRegex, '').replace(/[:\-–—.|•]+$/, '').trim();
 
-    function matchAaSectionKey(line) {
-      const clean = normalizeHeaderProbe(line);
-      if (!clean || clean.length > 80) return null;
-      if (/^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(clean) && clean.length <= 45) return 'tfh';
-      if (/^Daily\s+Reflections?\b/i.test(clean) && clean.length <= 36) return 'dr';
-      if (/^As\s+Bill\s+Sees\s+It\b/i.test(clean) && clean.length <= 36) return 'absi';
+      if (/^(?:twenty[- ]?four|24)\s*hours?\s*a\s*day$/i.test(s)) return 'tfh';
+      if (/^daily\s*reflections?$/i.test(s)) return 'dr';
+      if (/^as\s*bill\s*sees\s*it$/i.test(s)) return 'absi';
       return null;
     }
 
-    function isAaEndStopLine(line) {
-      const clean = normalizeHeaderProbe(line);
-      if (!clean) return false;
-      return (
-        ABSI_STOP_REGEX.test(clean) ||
-        /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(clean) ||
-        /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(clean) ||
-        /^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this|Previous|Next)\b/i.test(clean)
-      );
-    }
+    function splitEmbeddedTfhFromDailyReflections(drLines, existingTfhLines) {
+      const cleanedDr = [];
+      const extractedTfh = [];
+      let inEmbeddedTfh = false;
 
-    function splitEmbeddedTfhFromDailyReflections(drItems, tfhItems) {
-      if ((tfhItems && tfhItems.length > 0) || !Array.isArray(drItems) || drItems.length === 0) {
-        return { dr: drItems || [], tfh: tfhItems || [] };
-      }
+      for (let i = 0; i < drLines.length; i++) {
+        const raw = drLines[i];
+        const plain = raw
+          .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
+          .replace(/[*>#\\]+/g, '')
+          .trim();
+        const headingType = canonicalizeAaSectionHeading(plain);
 
-      const explicitIdx = drItems.findIndex((item) =>
-        /^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(normalizeHeaderProbe(item.text))
-      );
-      if (explicitIdx !== -1) {
-        const cleanDr = drItems.slice(0, explicitIdx);
-        const extractedTfh = drItems.slice(explicitIdx + 1).filter(
-          (item) => !isDuplicateTopCardHeading(item.text, 'tfh')
-        );
-        if (extractedTfh.length > 0) {
-          return { dr: cleanDr, tfh: extractedTfh };
+        if (!inEmbeddedTfh) {
+          if (
+            headingType === 'tfh' ||
+            /^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(plain)
+          ) {
+            inEmbeddedTfh = true;
+            if (headingType !== 'tfh') {
+              extractedTfh.push(raw);
+            }
+            continue;
+          }
+          cleanedDr.push(raw);
+        } else {
+          if (headingType === 'absi' || headingType === 'dr') {
+            break;
+          }
+          extractedTfh.push(raw);
         }
       }
 
-      const thoughtIdx = drItems.findIndex((item) =>
-        /^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(normalizeHeaderProbe(item.text))
-      );
-      if (thoughtIdx > 0) {
-        const tail = drItems.slice(thoughtIdx);
-        const hasMeditationOrPrayer = tail.some((item) =>
-          /^(?:A\.?\s*A\.?\s*)?(?:Meditation|Prayer)\s+for\s+the\s+Day\b/i.test(normalizeHeaderProbe(item.text))
-        );
-        if (hasMeditationOrPrayer) {
-          return {
-            dr: drItems.slice(0, thoughtIdx),
-            tfh: tail
-          };
-        }
+      if (extractedTfh.length > 0 && existingTfhLines.length === 0) {
+        return { drLines: cleanedDr, tfhLines: extractedTfh };
       }
-
-      return { dr: drItems, tfh: tfhItems || [] };
-    }
-
-    function extractTfhSubheadingBlock(lines) {
-      let thoughtStart = -1;
-      for (let i = 0; i < lines.length; i++) {
-        const probe = normalizeHeaderProbe(lines[i]);
-        if (/^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(probe)) {
-          thoughtStart = i;
-          break;
-        }
-      }
-      if (thoughtStart === -1) return [];
-
-      const tfhSlice = [];
-      for (let j = thoughtStart; j < lines.length; j++) {
-        if (matchAaSectionKey(lines[j])) break;
-        const probe = normalizeHeaderProbe(lines[j]);
-        if (
-          /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(probe) ||
-          /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(probe) ||
-          /^(?:Previous|Next|Home|About|Contact|Menu|Search|Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this)\b/i.test(probe)
-        ) {
-          break;
-        }
-        tfhSlice.push(lines[j]);
-      }
-
-      const items = normalizeTextToItems(tfhSlice.join('\n'), 'tfh');
-      return items.length >= 2 ? items : [];
+      return { drLines, tfhLines: existingTfhLines };
     }
 
     function parseAaHappyHourContent(rawText) {
@@ -1665,152 +1592,129 @@
         .map((l) => l.trim())
         .filter(Boolean);
 
-      const hits = [];
+      const candidateMarkers = [];
       for (let i = 0; i < lines.length; i++) {
-        const key = matchAaSectionKey(lines[i]);
-        if (key) {
-          hits.push({ key, headerLine: i, start: i + 1 });
+        const type = canonicalizeAaSectionHeading(lines[i]);
+        if (type) {
+          candidateMarkers.push({ type, lineIdx: i });
         }
       }
 
-      const scoredHits = hits.map((hit, idx) => {
-        const nextHeaderLine = idx + 1 < hits.length ? hits[idx + 1].headerLine : lines.length;
-        let bodyLineCount = 0;
-        let bodyCharCount = 0;
-        for (let j = hit.start; j < nextHeaderLine; j++) {
-          if (isAaEndStopLine(lines[j])) break;
-          const probe = normalizeHeaderProbe(lines[j]);
-          if (!probe) continue;
-          bodyLineCount++;
-          bodyCharCount += probe.length;
+      const validMarkers = candidateMarkers.filter((m, idx) => {
+        const nextLineIdx = idx + 1 < candidateMarkers.length ? candidateMarkers[idx + 1].lineIdx : lines.length;
+        if (nextLineIdx - m.lineIdx <= 1) return false;
+        let charCount = 0;
+        for (let j = m.lineIdx + 1; j < Math.min(nextLineIdx, m.lineIdx + 12); j++) {
+          if (!canonicalizeAaSectionHeading(lines[j])) {
+            charCount += lines[j].length;
+          }
         }
-        return { ...hit, bodyLineCount, bodyCharCount };
+        return charCount >= 45;
       });
 
-      const substantialHits = scoredHits.filter((h) => h.bodyLineCount >= 2 && h.bodyCharCount > 80);
-      const usableHits = substantialHits.length ? substantialHits : scoredHits;
-
-      const chosenByKey = new Map();
-      for (const hit of usableHits) {
-        const existing = chosenByKey.get(hit.key);
-        if (!existing || hit.bodyCharCount > existing.bodyCharCount) {
-          chosenByKey.set(hit.key, hit);
+      const chosenByType = {};
+      for (const m of validMarkers) {
+        if (!chosenByType[m.type]) {
+          chosenByType[m.type] = m;
         }
       }
 
-      const ordered = Array.from(chosenByKey.values()).sort((a, b) => a.headerLine - b.headerLine);
-      const parsed = { tfh: [], dr: [], absi: [] };
+      const orderedMarkers = Object.values(chosenByType).sort((a, b) => a.lineIdx - b.lineIdx);
+      const rawSlices = { tfh: [], dr: [], absi: [] };
 
-      for (let i = 0; i < ordered.length; i++) {
-        const sec = ordered[i];
-        const endLine = i + 1 < ordered.length ? ordered[i + 1].headerLine : lines.length;
-        const slice = [];
-        for (let j = sec.start; j < endLine; j++) {
-          if (isAaEndStopLine(lines[j])) break;
-          slice.push(lines[j]);
+      if (orderedMarkers.length > 0) {
+        for (let k = 0; k < orderedMarkers.length; k++) {
+          const cur = orderedMarkers[k];
+          const endIdx = k + 1 < orderedMarkers.length ? orderedMarkers[k + 1].lineIdx : lines.length;
+          const slice = [];
+          for (let j = cur.lineIdx + 1; j < endIdx; j++) {
+            const plain = lines[j]
+              .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
+              .replace(/[*>#\\]+/g, '')
+              .trim();
+            if (!plain) continue;
+            if (cur.type === 'absi' && ABSI_STOP_REGEX.test(plain)) break;
+            if (/^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this|Previous Post|Next Post|Related Posts)/i.test(plain)) {
+              break;
+            }
+            slice.push(lines[j]);
+          }
+          rawSlices[cur.type] = slice;
         }
-        parsed[sec.key] = normalizeTextToItems(slice.join('\n'), sec.key);
       }
 
-      const splitResult = splitEmbeddedTfhFromDailyReflections(parsed.dr, parsed.tfh);
-      parsed.dr = splitResult.dr;
-      parsed.tfh = splitResult.tfh;
+      const splitResult = splitEmbeddedTfhFromDailyReflections(rawSlices.dr, rawSlices.tfh);
+      rawSlices.dr = splitResult.drLines;
+      rawSlices.tfh = splitResult.tfhLines;
 
-      if (!parsed.tfh.length) {
-        parsed.tfh = extractTfhSubheadingBlock(lines);
+      if (rawSlices.tfh.length === 0) {
+        let thoughtIdx = -1;
+        for (let i = 0; i < lines.length; i++) {
+          const plain = lines[i].replace(/[*>#\\]+/g, '').trim();
+          if (/^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(plain)) {
+            thoughtIdx = i;
+            break;
+          }
+        }
+        if (thoughtIdx !== -1) {
+          const fallbackTfh = [];
+          for (let j = thoughtIdx; j < lines.length; j++) {
+            const plain = lines[j].replace(/[*>#\\]+/g, '').trim();
+            if (j > thoughtIdx && canonicalizeAaSectionHeading(plain)) break;
+            if (/^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this|Grapevine\s+Daily\s+Quote)/i.test(plain)) {
+              break;
+            }
+            fallbackTfh.push(lines[j]);
+          }
+          if (fallbackTfh.length >= 2) {
+            rawSlices.tfh = fallbackTfh;
+          }
+        }
       }
 
-      if (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length) return null;
-      return parsed;
+      const tfhItems = normalizeTextToItems(rawSlices.tfh.join('\n'), 'tfh');
+      const drItems = normalizeTextToItems(rawSlices.dr.join('\n'), 'dr');
+      const absiItems = normalizeTextToItems(rawSlices.absi.join('\n'), 'absi');
+
+      if (!tfhItems.length && !drItems.length && !absiItems.length) return null;
+      return { tfh: tfhItems, dr: drItems, absi: absiItems };
     }
 
     function parseDedicatedTfhPage(rawText) {
-      const fromMainParser = parseAaHappyHourContent(rawText);
-      if (fromMainParser && fromMainParser.tfh && fromMainParser.tfh.length) {
-        return fromMainParser.tfh;
+      const parsed = parseAaHappyHourContent(rawText);
+      if (parsed && parsed.tfh && parsed.tfh.length) {
+        return parsed.tfh;
       }
-
       const lines = String(rawText || '')
         .split(/\r?\n/)
         .map((l) => l.trim())
         .filter(Boolean);
 
-      const fromSubheadings = extractTfhSubheadingBlock(lines);
-      if (fromSubheadings.length) {
-        return fromSubheadings;
-      }
-
       let startIdx = -1;
       for (let i = 0; i < lines.length; i++) {
-        const probe = normalizeHeaderProbe(lines[i]);
-        if (/^(?:Twenty[- ]Four|24)\s+Hours\s+a\s+Day\b/i.test(probe)) {
-          startIdx = i + 1;
+        const plain = lines[i].replace(/[*>#\\]+/g, '').trim();
+        if (
+          canonicalizeAaSectionHeading(plain) === 'tfh' ||
+          /^(?:A\.?\s*A\.?\s*)?Thought\s+for\s+the\s+Day\b/i.test(plain)
+        ) {
+          startIdx = canonicalizeAaSectionHeading(plain) === 'tfh' ? i + 1 : i;
           break;
         }
       }
-
       if (startIdx === -1) return null;
 
       const slice = [];
-      for (let i = startIdx; i < lines.length; i++) {
-        if (matchAaSectionKey(lines[i])) break;
-        const probe = normalizeHeaderProbe(lines[i]);
-        if (
-          /^(?:A\.?\s*A\.?\s*)?Grapevine\s+Daily\s+Quote\b/i.test(probe) ||
-          /^Alcoholics\s+Anonymous\s*\(?The\s+Big\s+Book\)?\s+In\s+Short\s+Takes\b/i.test(probe) ||
-          /^(?:Previous|Next|Home|About|Contact|Menu|Search|Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this)\b/i.test(probe)
-        ) {
+      for (let j = startIdx; j < lines.length; j++) {
+        const plain = lines[j].replace(/[*>#\\]+/g, '').trim();
+        const heading = canonicalizeAaSectionHeading(plain);
+        if (heading && heading !== 'tfh') break;
+        if (/^(?:Subscribe|Leave a Reply|Recent Posts|Archives|Categories|Copyright|Share this|Previous Post|Next Post|Related Posts|Grapevine\s+Daily\s+Quote)/i.test(plain)) {
           break;
         }
-        slice.push(lines[i]);
+        slice.push(lines[j]);
       }
-
       const items = normalizeTextToItems(slice.join('\n'), 'tfh');
-      return items.length >= 2 ? items : null;
-    }
-
-    function buildDedicatedTfhUrl(dateKey) {
-      const parts = String(dateKey || activeDateKey).split('-').map(Number);
-      const monthSlug = MONTH_NAMES[(parts[1] || 1) - 1].toLowerCase();
-      const dayNum = parts[2] || 1;
-      return `https://www.aahappyhour.com/${monthSlug}-${dayNum}/`;
-    }
-
-    async function fetchDedicatedTfhFromSources(dateKey) {
-      const dedicatedUrl = buildDedicatedTfhUrl(dateKey);
-      const urlsToTry = [dedicatedUrl, RECOVERY_READINGS_URL];
-      const candidates = [];
-
-      for (const targetUrl of urlsToTry) {
-        candidates.push(
-          async () => {
-            const txt = await fetchWithTimeout(`https://r.jina.ai/${targetUrl}`);
-            const items = parseDedicatedTfhPage(txt);
-            if (!items || !items.length) throw new Error(`Jina TFH failed for ${targetUrl}`);
-            return items;
-          },
-          async () => {
-            const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
-            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
-            if (!items || !items.length) throw new Error(`AllOrigins TFH failed for ${targetUrl}`);
-            return items;
-          },
-          async () => {
-            const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`);
-            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
-            if (!items || !items.length) throw new Error(`CorsProxy TFH failed for ${targetUrl}`);
-            return items;
-          },
-          async () => {
-            const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
-            const items = parseDedicatedTfhPage(extractTextFromHtml(html));
-            if (!items || !items.length) throw new Error(`CodeTabs TFH failed for ${targetUrl}`);
-            return items;
-          }
-        );
-      }
-
-      return Promise.any(candidates.map((fn) => fn()));
+      return items.length ? items : null;
     }
 
     function parseJftContent(rawText) {
@@ -1822,7 +1726,7 @@
       const filtered = [];
       let started = false;
       for (const line of lines) {
-        const c = stripMarkdownLinksAndSyntax(line);
+        const c = line.replace(/[*>#\\]+/g, '').trim();
         if (!c) continue;
         if (/^(?:Final\s*URL|Published\s*(?:Date|Time)|Title|URL\s*Source|Markdown\s*Content)\s*:/i.test(c)) continue;
         if (/^Title$/i.test(c)) continue;
@@ -1855,77 +1759,116 @@
       }
     }
 
-    async function fetchAaReadingsFromSources(dateKey = activeDateKey) {
-      let bestPartial = { tfh: [], dr: [], absi: [] };
+    async function fetchTextAcrossProxies(targetUrl) {
+      const proxyFns = [
+        () => fetchWithTimeout(`https://r.jina.ai/${targetUrl}`),
+        async () => {
+          const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
+          return extractTextFromHtml(html);
+        },
+        async () => {
+          const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`);
+          return extractTextFromHtml(html);
+        },
+        async () => {
+          const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
+          return extractTextFromHtml(html);
+        }
+      ];
+      return Promise.any(
+        proxyFns.map(async (fn) => {
+          const text = await fn();
+          if (!text || text.trim().length < 80) throw new Error('Empty proxy response');
+          return text;
+        })
+      );
+    }
 
-      const recordPartial = (parsed) => {
-        if (!parsed) return;
-        if (parsed.tfh?.length && !bestPartial.tfh.length) bestPartial.tfh = parsed.tfh;
-        if (parsed.dr?.length && !bestPartial.dr.length) bestPartial.dr = parsed.dr;
-        if (parsed.absi?.length && !bestPartial.absi.length) bestPartial.absi = parsed.absi;
-      };
+    function getDedicatedAaDateUrls(dateKey) {
+      const [, m, d] = dateKey.split('-').map(Number);
+      const monthSlug = MONTH_NAMES[m - 1].toLowerCase();
+      return [
+        `https://www.aahappyhour.com/${monthSlug}-${d}/`,
+        `https://www.recoveryreadings.com/24hours/${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}.html`
+      ];
+    }
 
-      const candidates = [
+    async function fetchDedicatedTfhFallback(dateKey) {
+      const urls = getDedicatedAaDateUrls(dateKey);
+      return Promise.any(
+        urls.map(async (u) => {
+          const txt = await fetchTextAcrossProxies(u);
+          const items = parseDedicatedTfhPage(txt);
+          if (!items || !items.length) throw new Error('Dedicated TFH parse failed');
+          return items;
+        })
+      );
+    }
+
+    async function fetchAaReadingsFromSources(dateKey) {
+      const proxyExtractors = [
         async () => {
           const txt = await fetchWithTimeout(`https://r.jina.ai/${AA_SOURCE_URL}`);
           const parsed = parseAaHappyHourContent(txt);
-          recordPartial(parsed);
-          if (!parsed || !parsed.tfh.length) throw new Error('Jina AA missing TFH');
+          if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+            throw new Error('Jina AA parse failed');
+          }
           return parsed;
         },
         async () => {
           const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(AA_SOURCE_URL)}`);
           const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
-          recordPartial(parsed);
-          if (!parsed || !parsed.tfh.length) throw new Error('AllOrigins AA missing TFH');
+          if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+            throw new Error('AllOrigins AA parse failed');
+          }
           return parsed;
         },
         async () => {
           const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(AA_SOURCE_URL)}`);
           const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
-          recordPartial(parsed);
-          if (!parsed || !parsed.tfh.length) throw new Error('CorsProxy AA missing TFH');
+          if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+            throw new Error('CorsProxy AA parse failed');
+          }
           return parsed;
         },
         async () => {
           const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(AA_SOURCE_URL)}`);
           const parsed = parseAaHappyHourContent(extractTextFromHtml(html));
-          recordPartial(parsed);
-          if (!parsed || !parsed.tfh.length) throw new Error('CodeTabs AA missing TFH');
+          if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+            throw new Error('CodeTabs AA parse failed');
+          }
           return parsed;
         }
       ];
 
-      let result;
+      let primary = { tfh: [], dr: [], absi: [] };
       try {
-        const winner = await Promise.any(candidates.map((fn) => fn()));
-        result = {
-          tfh: winner.tfh.length ? winner.tfh : bestPartial.tfh,
-          dr: winner.dr.length ? winner.dr : bestPartial.dr,
-          absi: winner.absi.length ? winner.absi : bestPartial.absi
-        };
-      } catch (err) {
-        result = { ...bestPartial };
-      }
-
-      if (!result.tfh || result.tfh.length === 0) {
+        primary = await Promise.any(
+          proxyExtractors.map(async (fn) => {
+            const res = await fn();
+            if (!res.tfh.length) throw new Error('Missing TFH in proxy response');
+            return res;
+          })
+        );
+      } catch (e) {
         try {
-          const tfhItems = await fetchDedicatedTfhFromSources(dateKey);
-          if (tfhItems && tfhItems.length) {
-            result.tfh = tfhItems;
-          }
-        } catch (err) {}
+          primary = await Promise.any(proxyExtractors.map((fn) => fn()));
+        } catch (e2) {}
       }
 
-      const finalSplit = splitEmbeddedTfhFromDailyReflections(result.dr, result.tfh);
-      result.dr = finalSplit.dr;
-      result.tfh = finalSplit.tfh;
+      if (!primary.tfh || primary.tfh.length === 0) {
+        try {
+          const fallbackTfh = await fetchDedicatedTfhFallback(dateKey);
+          if (fallbackTfh && fallbackTfh.length) {
+            primary.tfh = fallbackTfh;
+          }
+        } catch (e) {}
+      }
 
-      if (!result.tfh.length && !result.dr.length && !result.absi.length) {
+      if (!primary.tfh.length && !primary.dr.length && !primary.absi.length) {
         throw new Error('All AA sources failed');
       }
-
-      return result;
+      return primary;
     }
 
     async function fetchJftReadingFromSources() {
@@ -1946,12 +1889,6 @@
           const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(JFT_SOURCE_URL)}`);
           const parsed = parseJftContent(extractTextFromHtml(html));
           if (!parsed) throw new Error('CorsProxy JFT parse failed');
-          return parsed;
-        },
-        async () => {
-          const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(JFT_SOURCE_URL)}`);
-          const parsed = parseJftContent(extractTextFromHtml(html));
-          if (!parsed) throw new Error('CodeTabs JFT parse failed');
           return parsed;
         }
       ];
@@ -1985,13 +1922,14 @@
         } catch (e) {}
       }
 
-      if (
+      const isCompleteCache =
         cachedData &&
         Array.isArray(cachedData.tfh) && cachedData.tfh.length > 0 &&
         Array.isArray(cachedData.dr) && cachedData.dr.length > 0 &&
         Array.isArray(cachedData.absi) && cachedData.absi.length > 0 &&
-        Array.isArray(cachedData.jft) && cachedData.jft.length > 0
-      ) {
+        Array.isArray(cachedData.jft) && cachedData.jft.length > 0;
+
+      if (isCompleteCache) {
         CANONICAL_ORDER.forEach((k) => {
           const override = getOverrideForCard(dateKey, k);
           renderReadingCard(k, override || cachedData[k]);
@@ -2005,10 +1943,10 @@
       ]);
 
       const merged = {
-        tfh: (aaResult.status === 'fulfilled' && aaResult.value.tfh.length) ? aaResult.value.tfh : (cachedData?.tfh || []),
-        dr: (aaResult.status === 'fulfilled' && aaResult.value.dr.length) ? aaResult.value.dr : (cachedData?.dr || []),
-        absi: (aaResult.status === 'fulfilled' && aaResult.value.absi.length) ? aaResult.value.absi : (cachedData?.absi || []),
-        jft: (jftResult.status === 'fulfilled' && jftResult.value.length) ? jftResult.value : (cachedData?.jft || [])
+        tfh: aaResult.status === 'fulfilled' && aaResult.value.tfh.length ? aaResult.value.tfh : (cachedData?.tfh || []),
+        dr: aaResult.status === 'fulfilled' && aaResult.value.dr.length ? aaResult.value.dr : (cachedData?.dr || []),
+        absi: aaResult.status === 'fulfilled' && aaResult.value.absi.length ? aaResult.value.absi : (cachedData?.absi || []),
+        jft: jftResult.status === 'fulfilled' && jftResult.value.length ? jftResult.value : (cachedData?.jft || [])
       };
 
       if (merged.tfh.length || merged.dr.length || merged.absi.length || merged.jft.length) {
@@ -2083,7 +2021,7 @@
       } catch (e) {}
       const key = modalEditingCardKey;
       closeEditModal();
-      loadAllReadingsForDate(activeDateKey, false);
+      loadAllReadingsForDate(activeDateKey, true);
       showToast(`Reset ${CARD_META[key].title}`);
     }
 
@@ -2091,23 +2029,22 @@
       const ta = document.getElementById('editModalTextarea');
       const raw = ta ? ta.value : '';
       const parsed = parseAaHappyHourContent(raw);
-      if (!parsed || (!parsed.tfh.length && !parsed.dr.length && !parsed.absi.length)) {
+      if (!parsed) {
         showToast('Could not detect AA sections in pasted text');
         return;
       }
-      let updatedCount = 0;
       ['tfh', 'dr', 'absi'].forEach((k) => {
-        if (!parsed[k] || !parsed[k].length) return;
-        const plain = itemsToPlainText(parsed[k]);
-        try {
-          localStorage.setItem(`${OVERRIDE_PREFIX}${activeDateKey}_${k}`, plain);
-        } catch (e) {}
-        renderReadingCard(k, parsed[k]);
-        syncSavedReadingIfPresent(activeDateKey, k, parsed[k]);
-        updatedCount++;
+        if (parsed[k] && parsed[k].length) {
+          const plain = itemsToPlainText(parsed[k]);
+          try {
+            localStorage.setItem(`${OVERRIDE_PREFIX}${activeDateKey}_${k}`, plain);
+          } catch (e) {}
+          renderReadingCard(k, parsed[k]);
+          syncSavedReadingIfPresent(activeDateKey, k, parsed[k]);
+        }
       });
       closeEditModal();
-      showToast(`Split & saved ${updatedCount} AA reading${updatedCount === 1 ? '' : 's'}`);
+      showToast('Split & saved AA readings');
     }
 
     // =========================================================================
@@ -2463,19 +2400,28 @@
     }
 
     function clearCurrentJournalNote() {
+      // Only clear the input textarea; never erase saved reflections in localStorage
       const ta = document.getElementById('journalTextarea');
       if (ta) {
         ta.value = '';
         ta.focus();
       }
-      showToast('Text box cleared (saved notes preserved)');
+      showToast('Text box cleared (saved notes untouched)');
     }
 
     // =========================================================================
-    // 9B. CLIENT-SIDE DOCX (OOXML ZIP) GENERATOR FOR SAVED REFLECTIONS
+    // 9B. SPEC-COMPLIANT DOCX (OOXML) GENERATOR FOR SAVED REFLECTIONS
     // =========================================================================
-    function escapeXml(str) {
+    function sanitizeXmlText(str) {
+      // Strip illegal XML 1.0 control characters and normalize line endings
       return String(str || '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n');
+    }
+
+    function escapeXml(str) {
+      return sanitizeXmlText(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -2483,98 +2429,33 @@
         .replace(/'/g, '&apos;');
     }
 
-    const CRC32_TABLE = (() => {
-      const table = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        }
-        table[i] = c >>> 0;
+    async function ensureJsZipLoaded() {
+      if (typeof window.JSZip !== 'undefined') {
+        return window.JSZip;
       }
-      return table;
-    })();
-
-    function computeCrc32(bytes) {
-      let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      const fallbackUrls = [
+        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+      ];
+      for (const src of fallbackUrls) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+          if (typeof window.JSZip !== 'undefined') {
+            return window.JSZip;
+          }
+        } catch (e) {}
       }
-      return (crc ^ 0xFFFFFFFF) >>> 0;
+      throw new Error('Unable to load JSZip library');
     }
 
-    function buildStoredZipBlob(files) {
-      const encoder = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
-      let offset = 0;
-
-      for (const file of files) {
-        const nameBytes = encoder.encode(file.name);
-        const dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
-        const crc = computeCrc32(dataBytes);
-        const size = dataBytes.length;
-
-        const localHeader = new Uint8Array(30 + nameBytes.length);
-        const lView = new DataView(localHeader.buffer);
-        lView.setUint32(0, 0x04034b50, true);
-        lView.setUint16(4, 20, true);
-        lView.setUint16(6, 0x0800, true); // UTF-8 filename flag
-        lView.setUint16(8, 0, true);      // Store (no compression)
-        lView.setUint16(10, 0, true);
-        lView.setUint16(12, 0, true);
-        lView.setUint32(14, crc, true);
-        lView.setUint32(18, size, true);
-        lView.setUint32(22, size, true);
-        lView.setUint16(26, nameBytes.length, true);
-        lView.setUint16(28, 0, true);
-        localHeader.set(nameBytes, 30);
-
-        localParts.push(localHeader, dataBytes);
-
-        const centralHeader = new Uint8Array(46 + nameBytes.length);
-        const cView = new DataView(centralHeader.buffer);
-        cView.setUint32(0, 0x02014b50, true);
-        cView.setUint16(4, 20, true);
-        cView.setUint16(6, 20, true);
-        cView.setUint16(8, 0x0800, true);
-        cView.setUint16(10, 0, true);
-        cView.setUint16(12, 0, true);
-        cView.setUint16(14, 0, true);
-        cView.setUint32(16, crc, true);
-        cView.setUint32(20, size, true);
-        cView.setUint32(24, size, true);
-        cView.setUint16(28, nameBytes.length, true);
-        cView.setUint16(30, 0, true);
-        cView.setUint16(32, 0, true);
-        cView.setUint16(34, 0, true);
-        cView.setUint16(36, 0, true);
-        cView.setUint32(38, 0, true);
-        cView.setUint32(42, offset, true);
-        centralHeader.set(nameBytes, 46);
-
-        centralParts.push(centralHeader);
-        offset += localHeader.length + size;
-      }
-
-      const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
-      const endRecord = new Uint8Array(22);
-      const eView = new DataView(endRecord.buffer);
-      eView.setUint32(0, 0x06054b50, true);
-      eView.setUint16(4, 0, true);
-      eView.setUint16(6, 0, true);
-      eView.setUint16(8, files.length, true);
-      eView.setUint16(10, files.length, true);
-      eView.setUint32(12, centralSize, true);
-      eView.setUint32(16, offset, true);
-      eView.setUint16(20, 0, true);
-
-      return new Blob([...localParts, ...centralParts, endRecord], {
-        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      });
-    }
-
-    function exportSavedNotesToDocx(mode = 'filtered', singleDateKey = null) {
+    async function exportSavedNotesToDocx(mode = 'filtered', singleDateKey = null) {
       const allNotes = getAllSavedJournalNotes();
       let notesToExport = allNotes;
 
@@ -2593,72 +2474,159 @@
         return;
       }
 
+      let JSZipLib;
+      try {
+        JSZipLib = await ensureJsZipLoaded();
+      } catch (err) {
+        showToast('Could not load DOCX exporter. Please check connection.');
+        return;
+      }
+
       const exportedOn = formatDateKeyLong(getTodayDateKey());
       const bodyParagraphs = [
-        `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t>Personal Reflections &amp; Gratitude</w:t></w:r></w:p>`,
-        `<w:p><w:pPr><w:spacing w:after="280"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr><w:r><w:rPr><w:i/><w:sz w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t>Daily Recovery Readings &bull; Exported ${escapeXml(exportedOn)} (${notesToExport.length} ${notesToExport.length === 1 ? 'entry' : 'entries'})</w:t></w:r></w:p>`
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Title"/><w:spacing w:after="80"/></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">Personal Reflections &amp; Gratitude</w:t></w:r>` +
+        `</w:p>`,
+        `<w:p>` +
+          `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="260"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="8" w:color="CBD5E1"/></w:pBdr></w:pPr>` +
+          `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:i/><w:sz w:val="20"/><w:szCs w:val="20"/><w:color w:val="64748B"/></w:rPr><w:t xml:space="preserve">Daily Recovery Readings • Exported ${escapeXml(exportedOn)} (${notesToExport.length} ${notesToExport.length === 1 ? 'entry' : 'entries'})</w:t></w:r>` +
+        `</w:p>`
       ];
 
       notesToExport.forEach((note, idx) => {
-        const topSpace = idx === 0 ? '120' : '240';
+        const topSpace = idx === 0 ? '140' : '260';
         bodyParagraphs.push(
-          `<w:p><w:pPr><w:spacing w:before="${topSpace}" w:after="100"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="0369A1"/></w:rPr><w:t>${escapeXml(note.formattedDate)}</w:t></w:r></w:p>`
+          `<w:p>` +
+            `<w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="${topSpace}" w:after="100"/></w:pPr>` +
+            `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:color w:val="0369A1"/></w:rPr><w:t xml:space="preserve">${escapeXml(note.formattedDate)}</w:t></w:r>` +
+          `</w:p>`
         );
 
-        const lines = String(note.text || '').split(/\r?\n/);
+        const lines = sanitizeXmlText(note.text).split('\n');
         lines.forEach((line, lineIdx) => {
           const isLastLine = lineIdx === lines.length - 1;
-          const afterSpace = isLastLine ? '180' : '100';
+          const afterSpace = isLastLine ? '200' : '110';
           if (!line.trim()) {
-            bodyParagraphs.push(`<w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>`);
+            bodyParagraphs.push(
+              `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="90"/></w:pPr></w:p>`
+            );
           } else {
             bodyParagraphs.push(
-              `<w:p><w:pPr><w:spacing w:after="${afterSpace}" w:line="312" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:sz w:val="23"/><w:color w:val="1E293B"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
+              `<w:p>` +
+                `<w:pPr><w:pStyle w:val="Normal"/><w:spacing w:after="${afterSpace}" w:line="312" w:lineRule="auto"/></w:pPr>` +
+                `<w:r><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="23"/><w:szCs w:val="23"/><w:color w:val="1E293B"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r>` +
+              `</w:p>`
             );
           }
         });
       });
 
-      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`;
+      const contentTypesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+          `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+          `<Default Extension="xml" ContentType="application/xml"/>` +
+          `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+          `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>` +
+        `</Types>`;
 
-      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
+      const rootRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+        `</Relationships>`;
 
-      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>
-    ${bodyParagraphs.join('\n    ')}
-    <w:sectPr>
-      <w:pgSz w:w="12240" w:h="15840"/>
-      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>
-    </w:sectPr>
-  </w:body>
-</w:document>`;
+      const documentRelsXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        `</Relationships>`;
 
-      const blob = buildStoredZipBlob([
-        { name: '[Content_Types].xml', content: contentTypesXml },
-        { name: '_rels/.rels', content: relsXml },
-        { name: 'word/document.xml', content: documentXml }
-      ]);
+      const stylesXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
+        `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+          `<w:docDefaults>` +
+            `<w:rPrDefault>` +
+              `<w:rPr>` +
+                `<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/>` +
+                `<w:sz w:val="23"/>` +
+                `<w:szCs w:val="23"/>` +
+                `<w:color w:val="1E293B"/>` +
+              `</w:rPr>` +
+            `</w:rPrDefault>` +
+            `<w:pPrDefault>` +
+              `<w:pPr><w:spacing w:after="120" w:line="288" w:lineRule="auto"/></w:pPr>` +
+            `</w:pPrDefault>` +
+          `</w:docDefaults>` +
+          `<w:style w:type="paragraph" w:default="1" w:styleId="Normal">` +
+            `<w:name w:val="Normal"/>` +
+            `<w:qFormat/>` +
+          `</w:style>` +
+          `<w:style w:type="paragraph" w:styleId="Title">` +
+            `<w:name w:val="Title"/>` +
+            `<w:basedOn w:val="Normal"/>` +
+            `<w:qFormat/>` +
+            `<w:rPr><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/><w:color w:val="0F172A"/></w:rPr>` +
+          `</w:style>` +
+          `<w:style w:type="paragraph" w:styleId="Heading1">` +
+            `<w:name w:val="heading 1"/>` +
+            `<w:basedOn w:val="Normal"/>` +
+            `<w:qFormat/>` +
+            `<w:pPr><w:keepNext/></w:pPr>` +
+            `<w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:color w:val="0369A1"/></w:rPr>` +
+          `</w:style>` +
+          `<w:style w:type="paragraph" w:styleId="Heading2">` +
+            `<w:name w:val="heading 2"/>` +
+            `<w:basedOn w:val="Normal"/>` +
+            `<w:qFormat/>` +
+            `<w:pPr><w:keepNext/></w:pPr>` +
+            `<w:rPr><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/><w:color w:val="334155"/></w:rPr>` +
+          `</w:style>` +
+        `</w:styles>`;
 
-      const fileSlug = singleDateKey ? singleDateKey : getTodayDateKey();
-      const filename = `personal-reflections-${fileSlug}.docx`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast(`Downloaded ${filename}`);
+      const documentXml =
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
+        `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+          `<w:body>` +
+            bodyParagraphs.join('') +
+            `<w:sectPr>` +
+              `<w:pgSz w:w="12240" w:h="15840"/>` +
+              `<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>` +
+            `</w:sectPr>` +
+          `</w:body>` +
+        `</w:document>`;
+
+      try {
+        const zip = new JSZipLib();
+        zip.file('[Content_Types].xml', contentTypesXml);
+        zip.file('_rels/.rels', rootRelsXml);
+        zip.file('word/_rels/document.xml.rels', documentRelsXml);
+        zip.file('word/styles.xml', stylesXml);
+        zip.file('word/document.xml', documentXml);
+
+        const blob = await zip.generateAsync({
+          type: 'blob',
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          compression: 'DEFLATE',
+          compressionOptions: { level: 6 }
+        });
+
+        const fileSlug = singleDateKey ? singleDateKey : getTodayDateKey();
+        const filename = `personal-reflections-${fileSlug}.docx`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast(`Downloaded ${filename}`);
+      } catch (err) {
+        showToast('Unable to generate DOCX file');
+      }
     }
 
     function toggleSavedNotesPanel() {
@@ -2935,6 +2903,8 @@
     // =========================================================================
     // 12. INITIALIZATION
     // =========================================================================
+    let appInitialized = false;
+
     function initApp() {
       if (appInitialized) return;
       appInitialized = true;
