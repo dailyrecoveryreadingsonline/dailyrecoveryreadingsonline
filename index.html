@@ -616,6 +616,9 @@
     <section aria-label="Contact Us" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-6 sm:p-7 space-y-4">
       <div class="space-y-1.5">
         <h3 class="font-serif-reading text-lg sm:text-xl font-semibold text-[var(--text-primary)]">Contact Us</h3>
+        <p class="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+          We’d love to hear from you! Whether you have a question, feedback, a technical hiccup to report, or a favorite daily reading you’d like to suggest, just drop us a note below.
+        </p>
       </div>
 
       <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-3.5">
@@ -651,16 +654,11 @@
             </svg>
             <span id="contactSubmitLabel">Send Message</span>
           </button>
-
-          <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span>dailyrecoveryreadingsonline@gmail.com</span>
-            <button type="button" onclick="copyContactEmail(this)" class="font-medium text-[var(--accent)] hover:underline cursor-pointer">Copy Address</button>
-          </div>
         </div>
 
         <div id="contactFeedback" class="hidden text-xs rounded-xl p-3.5 bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-color)] space-y-1.5">
-          <p id="contactFeedbackTitle" class="font-semibold text-[var(--accent)]">Message sent directly to dailyrecoveryreadingsonline@gmail.com!</p>
-          <p id="contactFeedbackDetail" class="text-[var(--text-secondary)]">Thank you for reaching out. Your note has been delivered without needing an email app.</p>
+          <p id="contactFeedbackTitle" class="font-semibold text-[var(--accent)]">Message sent!</p>
+          <p id="contactFeedbackDetail" class="text-[var(--text-secondary)]">Thank you for reaching out. Your note has been delivered.</p>
         </div>
       </form>
     </section>
@@ -2978,7 +2976,7 @@
       } catch (err) {
         if (feedbackTitle) feedbackTitle.textContent = 'Could not send automatically right now.';
         if (feedbackDetail) {
-          feedbackDetail.innerHTML = 'Please check your connection and try again, or copy <strong>dailyrecoveryreadingsonline@gmail.com</strong> using the button above.';
+          feedbackDetail.textContent = 'Please check your connection and try submitting the form again in a moment.';
         }
         if (feedback) feedback.classList.remove('hidden');
         showToast('Unable to send message');
@@ -2988,17 +2986,8 @@
       }
     }
 
-    function copyContactEmail(btn) {
-      copyTextToClipboard('dailyrecoveryreadingsonline@gmail.com', 'Email address copied');
-      if (btn) {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = orig; }, 2000);
-      }
-    }
-
     // =========================================================================
-    // 11. VISITORS COUNTER (DAILY, MONTHLY, YEAR SO FAR)
+    // 11. VISIT COUNTER (DAILY, MONTHLY, YEAR SO FAR)
     // =========================================================================
     async function initVisitorsCounter() {
       const now = new Date();
@@ -3090,10 +3079,9 @@
       purgeLegacyCaches();
       updateTodayHeader();
       pickRandomQuote();
-      updateSaveQuoteButtonState();
+      renderSavedQuotesArchive();
       loadAllReadingsForDate(activeDateKey, false);
       renderSavedReadingsArchive();
-      renderSavedQuotesArchive();
       loadNoteForDate(activeDateKey);
       renderSavedNotesArchive();
       initVisitorsCounter();
