@@ -2883,12 +2883,66 @@
     // =========================================================================
     // 6. READING FETCHERS, PARSERS & DAILY SUMMARY
     // =========================================================================
+    // User personal data keys are permanently decoupled from temporary reading cache keys
+    // so updating readings or site features never erases user data.
+    const USER_DATA_STORAGE_KEYS = [
+      SOBRIETY_STORAGE_KEY,
+      PRACTICE_STREAK_KEY,
+      PRACTICE_CELEBRATION_KEY,
+      PRACTICE_YEARLY_RECORDS_KEY,
+      SAVED_CARDS_KEY,
+      SAVED_QUOTES_KEY,
+      'recovery_journal_entries_v2',
+      THEME_PREF_KEY,
+      'recovery_font_scale_v1',
+      'recovery_audio_prefs_v1'
+    ];
+
+    function migrateLegacyUserData() {
+      try {
+        // Migrate older journal v1 entries into v2 if v2 is empty
+        const j2Raw = localStorage.getItem('recovery_journal_entries_v2');
+        const j1Raw = localStorage.getItem('recovery_journal_entries_v1');
+        if (!j2Raw && j1Raw) {
+          localStorage.setItem('recovery_journal_entries_v2', j1Raw);
+        }
+
+        // Automatically recover any versioned user-data keys if a future prefix changes
+        const prefixes = [
+          { prefix: 'recovery_sobriety_tracker_v', target: SOBRIETY_STORAGE_KEY },
+          { prefix: 'recovery_reading_practice_v', target: PRACTICE_STREAK_KEY },
+          { prefix: 'recovery_saved_cards_v', target: SAVED_CARDS_KEY },
+          { prefix: 'recovery_saved_quotes_v', target: SAVED_QUOTES_KEY },
+          { prefix: 'recovery_journal_entries_v', target: 'recovery_journal_entries_v2' }
+        ];
+
+        for (const { prefix, target } of prefixes) {
+          if (localStorage.getItem(target)) continue;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix) && k !== target) {
+              const val = localStorage.getItem(k);
+              if (val) {
+                localStorage.setItem(target, val);
+                break;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     function purgeLegacyCaches() {
       try {
         const toRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && /^recovery_readings_(?:cache|override)_v(?:[1-9]|[12]\d|3\d)_/.test(k)) {
+          // Only purge temporary reading/summary HTML caches—never touch personal user data keys
+          if (
+            k &&
+            !USER_DATA_STORAGE_KEYS.includes(k) &&
+            /^recovery_(?:readings_(?:cache|override)|daily_summary)_v(?:[1-9]|[12]\d|3\d)_/.test(k)
+          ) {
             toRemove.push(k);
           }
         }
@@ -4614,6 +4668,8 @@
     // 11. APPLICATION INITIALIZATION
     // =========================================================================
     function initApp() {
+      migrateLegacyUserData();
+
       try {
         const savedTheme = localStorage.getItem(THEME_PREF_KEY) || localStorage.getItem('recovery_theme') || 'light';
         setTheme(savedTheme);
