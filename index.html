@@ -669,7 +669,7 @@
 
               <!-- Collapsed by default -->
               <div id="sobrietyAchievementsBody" class="hidden mt-4">
-                <div id="sobrietyAchievementsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+                <div id="sobrietyAchievementsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
               </div>
             </div>
           </div>
@@ -677,12 +677,12 @@
       </div>
     </section>
 
-    <!-- 1x4 Single-Column Vertical Stack of Daily Reading Cards -->
+    <!-- 1x4 Single-Column Vertical Stack of Daily Reading Cards + Card 5 Summary -->
     <section aria-label="Daily Recovery Readings" class="grid grid-cols-1 max-w-3xl mx-auto w-full gap-6">
 
       <!-- Card 1: Twenty-Four Hours a Day -->
       <article class="surface-card rounded-2xl p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+        <div class="flex items-start justify-between gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Twenty-Four Hours a Day</h2>
           <div class="no-print flex items-center gap-1.5 shrink-0">
             <button type="button" id="saveBtn-tfh" onclick="toggleSaveReadingCard('tfh')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
@@ -701,14 +701,29 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
             </button>
+            <button
+              type="button"
+              id="readingToggleBtn-tfh"
+              aria-expanded="true"
+              aria-controls="readingBodyWrapper-tfh"
+              onclick="toggleReadingCardPanel('tfh')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="readingToggleLabel-tfh">Hide</span>
+              <svg id="readingChevron-tfh" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="card-body-tfh" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        <div id="readingBodyWrapper-tfh" class="mt-4 pt-5 border-t border-[var(--border-color)]">
+          <div id="card-body-tfh" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        </div>
       </article>
 
       <!-- Card 2: Daily Reflections -->
       <article class="surface-card rounded-2xl p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+        <div class="flex items-start justify-between gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Daily Reflections</h2>
           <div class="no-print flex items-center gap-1.5 shrink-0">
             <button type="button" id="saveBtn-dr" onclick="toggleSaveReadingCard('dr')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
@@ -727,14 +742,29 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
             </button>
+            <button
+              type="button"
+              id="readingToggleBtn-dr"
+              aria-expanded="true"
+              aria-controls="readingBodyWrapper-dr"
+              onclick="toggleReadingCardPanel('dr')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="readingToggleLabel-dr">Hide</span>
+              <svg id="readingChevron-dr" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="card-body-dr" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        <div id="readingBodyWrapper-dr" class="mt-4 pt-5 border-t border-[var(--border-color)]">
+          <div id="card-body-dr" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        </div>
       </article>
 
       <!-- Card 3: As Bill Sees It -->
       <article class="surface-card rounded-2xl p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+        <div class="flex items-start justify-between gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">As Bill Sees It</h2>
           <div class="no-print flex items-center gap-1.5 shrink-0">
             <button type="button" id="saveBtn-absi" onclick="toggleSaveReadingCard('absi')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
@@ -753,14 +783,29 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
             </button>
+            <button
+              type="button"
+              id="readingToggleBtn-absi"
+              aria-expanded="true"
+              aria-controls="readingBodyWrapper-absi"
+              onclick="toggleReadingCardPanel('absi')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="readingToggleLabel-absi">Hide</span>
+              <svg id="readingChevron-absi" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="card-body-absi" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        <div id="readingBodyWrapper-absi" class="mt-4 pt-5 border-t border-[var(--border-color)]">
+          <div id="card-body-absi" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        </div>
       </article>
 
       <!-- Card 4: Just for Today -->
       <article class="surface-card rounded-2xl p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[var(--border-color)]">
+        <div class="flex items-start justify-between gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Just for Today</h2>
           <div class="no-print flex items-center gap-1.5 shrink-0">
             <button type="button" id="saveBtn-jft" onclick="toggleSaveReadingCard('jft')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
@@ -779,9 +824,68 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
             </button>
+            <button
+              type="button"
+              id="readingToggleBtn-jft"
+              aria-expanded="true"
+              aria-controls="readingBodyWrapper-jft"
+              onclick="toggleReadingCardPanel('jft')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="readingToggleLabel-jft">Hide</span>
+              <svg id="readingChevron-jft" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="card-body-jft" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        <div id="readingBodyWrapper-jft" class="mt-4 pt-5 border-t border-[var(--border-color)]">
+          <div id="card-body-jft" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        </div>
+      </article>
+
+      <!-- Card 5: Daily Readings Summary (Collapsed/Hidden on Initial Page Load) -->
+      <article class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)] block mb-0.5">Unified Reflection</span>
+            <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Daily Readings Summary</h2>
+          </div>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" id="saveBtn-summary" onclick="toggleSaveReadingCard('summary')" title="Save summary" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Save</span>
+            </button>
+            <button type="button" onclick="shareReadingCard('summary')" title="Share summary" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+            </button>
+            <button type="button" onclick="copyReadingCard('summary')" title="Copy summary" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="summaryToggleBtn"
+              aria-expanded="false"
+              aria-controls="summaryBodyWrapper"
+              onclick="toggleDailySummaryPanel()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="summaryToggleLabel">Show</span>
+              <svg id="summaryChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="summaryBodyWrapper" class="hidden mt-5 pt-5 border-t border-[var(--border-color)]">
+          <div id="card-body-summary" class="reading-body font-serif-reading text-[var(--text-secondary)]"></div>
+        </div>
       </article>
 
     </section>
@@ -929,6 +1033,7 @@
           <button type="button" onclick="setSavedReadingsTypeFilter('dr')" data-saved-type-pill="dr" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Daily Reflections</button>
           <button type="button" onclick="setSavedReadingsTypeFilter('absi')" data-saved-type-pill="absi" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">As Bill Sees It</button>
           <button type="button" onclick="setSavedReadingsTypeFilter('jft')" data-saved-type-pill="jft" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Just for Today</button>
+          <button type="button" onclick="setSavedReadingsTypeFilter('summary')" data-saved-type-pill="summary" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer">Daily Summary</button>
         </div>
 
         <!-- Dropdown Filters by Type & Date -->
@@ -941,6 +1046,7 @@
               <option value="dr">Daily Reflections</option>
               <option value="absi">As Bill Sees It</option>
               <option value="jft">Just for Today</option>
+              <option value="summary">Daily Readings Summary</option>
             </select>
           </div>
           <div>
@@ -1095,6 +1201,8 @@
     const OVERRIDE_PREFIX = 'recovery_readings_override_v34_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
+    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v7_';
+    const SHARED_SUMMARY_BUCKET = '9xK4mP7vQ2nL8wR5tY3zB6';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const VISITOR_NAMESPACE = 'dailyrecoveryreadings-online-v2';
     const VISITOR_STORAGE_KEY = 'recovery_visitors_v2';
@@ -1104,9 +1212,11 @@
       tfh: { key: 'tfh', title: 'Twenty-Four Hours a Day', bodyId: 'card-body-tfh' },
       dr: { key: 'dr', title: 'Daily Reflections', bodyId: 'card-body-dr' },
       absi: { key: 'absi', title: 'As Bill Sees It', bodyId: 'card-body-absi' },
-      jft: { key: 'jft', title: 'Just for Today', bodyId: 'card-body-jft' }
+      jft: { key: 'jft', title: 'Just for Today', bodyId: 'card-body-jft' },
+      summary: { key: 'summary', title: 'Daily Readings Summary', bodyId: 'card-body-summary' }
     };
     const CANONICAL_ORDER = ['tfh', 'dr', 'absi', 'jft'];
+    const ALL_ARCHIVE_ORDER = ['tfh', 'dr', 'absi', 'jft', 'summary'];
 
     const MONTH_NAMES = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -1119,7 +1229,7 @@
 
     let activeDateKey = getTodayDateKey();
     let currentFontScale = 1;
-    let currentReadings = { tfh: [], dr: [], absi: [], jft: [] };
+    let currentReadings = { tfh: [], dr: [], absi: [], jft: [], summary: [] };
     let lastQuoteIndex = -1;
     let currentQuoteObj = { text: 'One day at a time.', source: 'Recovery Fellowship Wisdom' };
 
@@ -1129,6 +1239,7 @@
 
     let activeJournalDateKey = activeDateKey;
     let expandedSavedNoteDates = new Set();
+    let inFlightSummaryPromises = new Map();
 
     // =========================================================================
     // 2. DATE HELPERS & MIDNIGHT ROLLOVER
@@ -1280,65 +1391,22 @@
       { text: 'Willingness is the key that unlocks every door in recovery.', source: 'Recovery Fellowship Wisdom' },
       { text: 'Pause when agitated or doubtful, and ask for the right thought or action.', source: 'Alcoholics Anonymous, p. 87' },
       { text: 'Just for today I will try to live through this day only, and not tackle my whole life problem at once.', source: 'Just for Today' },
-      { text: "Addiction, at its worst, is akin to having Stockholm Syndrome. You're like a hostage who has developed an irrational affection for your captor. They can abuse you, torture you, even threaten to kill you, and you'll remain inexplicably and disturbingly loyal.", source: 'Anne Clendening, writer and yoga instructor' },
-      { text: 'An addict is someone who uses their body to tell society that something is wrong.', source: 'Stella Adler, actress' },
-      { text: 'Asking for help is really the beginning of any sort of recovery process.', source: 'Marc Maron, comedian' },
-      { text: "Remember just because you hit bottom doesn't mean you have to stay there.", source: 'Robert Downey Jr.' },
-      { text: "Recovery is something that you have to work on every single day and it's something that doesn't get a day off.", source: 'Demi Lovato, singer and actress' },
-      { text: 'Nobody stays recovered unless the life they have created is more rewarding and satisfying than the one they left behind.', source: 'Anne Fletcher, addiction specialist' },
-      { text: "The goal isn't to be sober. The goal is to love yourself so much that you don't need to drink.", source: 'Unknown' },
-      { text: 'Rock bottom became the solid foundation on which I rebuilt my life.', source: 'J.K. Rowling, author' },
-      { text: 'I really mean when I say my biggest fear in early recovery was that I would never have fun again. The beautiful truth is that recovery has given me freedom and the confidence to go out in the world and leave my own mark.', source: 'Tom Stoddart, photojournalist' },
-      { text: "Recovery is not simple abstinence. It's about healing the brain, remembering how to feel, learning how to make good decisions, becoming the kind of person who can engage in healthy relationships, cultivating the willingness to accept help from others, daring to be honest, and opening up to doing.", source: 'Debra Jay, addiction specialist' },
-      { text: "Being a drug addict in recovery is actually a great place to be because you're forced to be looking at the rancid layers of the onion that you've been carrying around for a lifetime. Whatever degree of struggle it offers me, I'm actually grateful for. It keeps me working towards change, it gives me the desire for change.", source: 'Anthony Kiedis, rockstar' },
       { text: 'If you can quit for a day, you can quit for a lifetime.', source: 'Benjamin Alire Sáenz, writer' },
-      { text: "The initial journey towards sobriety is a delicate balance between insight into one's desire for escape and abstinence from one's addiction.", source: 'Debra L. Kaplan, therapist' },
-      { text: 'All the suffering, stress, and addiction comes from not realizing you already are what you are looking for.', source: 'Jon Kabat-Zinn, doctor and author' },
-      { text: "Thinking about not drinking forever was very scary, but once I did it wasn't hard anymore because I had all of these miracles happen that let me know I was on exactly the right path.", source: 'Lana Del Rey, singer-songwriter' },
-      { text: "Addiction is an adaptation. It's not you—it's the cage you live in.", source: 'Johann Hari, writer' },
-      { text: "Job one is get out of that cave. A lot of people do get out but don't change. So the thing is to get out and recognize the significance of that aggressive denial of your fate, come through the crucible forged into a stronger metal.", source: 'Robert Downey Jr., actor' },
-      { text: 'Addiction is a hole in the soul. You fill it with whatever you can.', source: 'A.A. Gill' },
-      { text: "That inner dialogue proves to us, 'You're not capable of change. You are weak. You're staying stuck.' And when you break that cycle, the empowerment that comes out of it, that says, 'I'm not weak, I'm actually strong, I've proven to myself that I am capable of change,' and I believe people are capable of big changes.", source: 'Drew Barrymore, actress' },
-      { text: 'People who go through rehab or a halfway house walk a tough road together and not all of them make it. We knew we faced a powerful adversary that demanded respect. Unlike combat, the adversary was inside us.', source: 'Rob Delaney, comedian and actor' },
-      { text: "As I've had to remind myself, if you have a problem, getting help is a sign of courage, not weakness or failure. With acceptance and humility, I continue to avail myself with the help of so many people and I am grateful to all those who are there for me. I hope down the road I can offer an example to others who are struggling.", source: 'Ben Affleck, actor' },
-      { text: "I change when I'm drunk. I'm one of those people who changes… There is something in any person who drinks in a way that's clearly not good for them, something that is attracted to that chaos.", source: 'Daniel Radcliffe, actor' },
-      { text: "Getting sober was the single bravest thing I've ever done, and will ever do, in my life. Being courageous enough to acknowledge it privately with my family and friends. Working really hard at solidifying it, getting support around it, and being healthy. And then talking about it publicly. That is the single greatest accomplishment of my life.", source: 'Jamie Lee Curtis, actress' },
-      { text: 'The idea that the creative endeavor and mind-altering substances are entwined is one of the great pop-intellectual myths of our time… Substance abusing writers are just substance abusers—common garden variety drunks and druggies, in other words.', source: 'Stephen King, writer' },
-      { text: "I realized that I only had two choices: I was either going to die, or I was going to live, and which one did I want to do? And then I said those words, 'I'll get help,' or, 'I need help. I'll get help.' And my life turned around. Ridiculous for a human being to take 16 years to say, 'I need help.'", source: 'Elton John, singer and composer' },
-      { text: "I couldn't believe that anybody could be naturally happy without being on something. So I would say to anybody, 'It does get better.'", source: 'Eminem, rapper' },
+      { text: 'Rock bottom became the solid foundation on which I rebuilt my life.', source: 'J.K. Rowling, author' },
       { text: 'Sometimes you can only find Heaven by slowly backing away from Hell.', source: 'Carrie Fisher, actress' },
-      { text: "Like, at first it's fine and you think you have a dark side – it's exciting – and then you realize the dark side wins every time if you decide to indulge in it.", source: 'Lana Del Rey, singer-songwriter' },
-      { text: "I don't drink or do drugs anymore. I realized I wasn't going to live up to my potential, and that scared the hell out of me. I thought, 'Wow, I'm actually gonna ruin my life. I'm really gonna ruin it.'", source: 'Bradley Cooper, actor and filmmaker' },
-      { text: "I got sober. I stopped killing myself with alcohol. I began to think: 'Wait a minute – if I can stop doing this, what are the possibilities?' And slowly it dawned on me that it was maybe worth the risk.", source: 'Craig Ferguson, television host' },
-      { text: "Your best days are ahead of you. The movie starts when the guy gets sober and puts his life back together; it doesn't end there.", source: 'Bucky Sinister, author' },
-      { text: "Somebody once asked me how I define sobriety, and my response was 'liberation from dependence'.", source: 'Leslie Jamison, author' },
-      { text: "Being in recovery has given me everything of value that I have in my life. Integrity, honesty, fearlessness, faith, a relationship with God, and most of all gratitude. It's given me a beautiful family and an amazing career. I'm under no illusions where I would be without the gift of alcoholism and the chance to recover from it.", source: 'Rob Lowe, actor' },
-      { text: "When I got sober, I thought giving up was saying goodbye to all the fun and all the sparkle, and it turned out to be just the opposite. That's when the sparkle started for me.", source: 'Mary Karr, poet' },
       { text: 'I chose sober because I wanted a better life. I stay sober because I got one.', source: 'Unknown' },
       { text: 'Getting sober is a radically creative act.', source: 'Meredith Bell, author' },
       { text: 'First you take a drink, then the drink takes a drink, then the drink takes you.', source: 'F. Scott Fitzgerald, author' },
-      { text: "When was the last time you woke up and wished you'd had just one more drink the night before? I have never regretted not drinking. Say this to yourself, and you'll get through anything.", source: 'Meredith Bell, author' },
-      { text: 'Alcoholism is a devastating, potentially fatal disease. The primary symptom of having it is telling everyone—including yourself—that you are not an alcoholic.', source: 'Herbert L. Gravitz & Julie D. Bowden, authors' },
-      { text: 'At first, addiction is maintained by pleasure, but the intensity of the pleasure gradually diminishes and addiction is then maintained by the avoidance of pain.', source: 'Frank Tallis, psychologist' },
-      { text: 'Not all addictions are rooted in abuse or trauma, but I do believe they can all be traced to painful experience. A hurt is at the center of all addictive behaviors.', source: 'Gabor Maté, doctor and addiction expert' },
-      { text: "You're not responsible for your disease, but you are responsible for your behavior.", source: 'Daily Recovery Mantra' },
       { text: 'Sobriety is a journey, not a destination.', source: 'Daily Recovery Mantra' },
-      { text: 'I deserve to be sober.', source: 'Daily Recovery Mantra' },
-      { text: 'What I do today creates a better tomorrow.', source: 'Daily Recovery Mantra' },
-      { text: 'I am worthy of inner peace.', source: 'Daily Recovery Mantra' },
       { text: 'One of the hardest things was learning that I was worth recovery.', source: 'Demi Lovato, actress and singer' },
-      { text: 'I have come to believe that caring for myself is not self-indulgent. Caring for myself is an act of survival.', source: 'Audre Lorde, writer and womanist' },
-      { text: 'Lighten up on yourself. No one is perfect. Gently accept your humanness.', source: 'Deborah Day, author' },
-      { text: 'Self-care is never a selfish act—it is simply good stewardship of the only gift I have, the gift I was put on earth to offer to others.', source: 'Parker Palmer, writer and speaker' },
-      { text: 'We do not have to become heroes overnight. Just a step at a time, meeting each thing that comes up, seeing it is not as dreadful as it appeared, discovering we have the strength to stare it down.', source: 'Eleanor Roosevelt, first lady' },
-      { text: 'Out of suffering have emerged the strongest souls; the most massive characters are seared with scars.', source: 'Khalil Gibran, writer' },
-      { text: 'The way to measure your progress is backward against where you started, not against your ideal.', source: 'Dan Sullivan, entrepreneur' },
       { text: 'The best way to find yourself is to lose yourself in the service of others.', source: 'Mahatma Gandhi' },
+      { text: 'Hope is being able to see that there is light despite all of the darkness.', source: 'Desmond Tutu' },
+      { text: 'It does not matter how slowly you go as long as you do not stop.', source: 'Confucius' },
       { text: 'Grant me the serenity to accept the things I cannot change, the courage to change the things I can, and the wisdom to know the difference.', source: 'The Serenity Prayer' },
-      { text: 'Sometimes the smallest step in the right direction ends up being the biggest step of your life. Tiptoe if you must, but take the step.', source: 'Naeem Callaway' },
+      { text: 'Success is the sum of small efforts, repeated day-in and day-out.', source: 'Robert Collier' },
       { text: "It always seems impossible until it's done.", source: 'Nelson Mandela' },
+      { text: 'If we are facing in the right direction, all we have to do is keep walking.', source: 'Buddhist Proverb' },
       { text: "My recovery must come first so that everything I love in life doesn't have to come last.", source: 'Unknown' },
-      { text: "Don't let the past steal your present.", source: 'Cherríe Moraga' },
       { text: 'Though no one can go back and make a brand-new start, anyone can start from now and make a brand-new ending.', source: 'Carl Bard' }
     ];
 
@@ -1462,6 +1530,48 @@
       const item = list[idx];
       if (!item) return;
       copyTextToClipboard(`"${item.text}" — ${item.source}`, 'Saved quote copied');
+    }
+
+    function toggleDailySummaryPanel() {
+      const wrapper = document.getElementById('summaryBodyWrapper');
+      const btn = document.getElementById('summaryToggleBtn');
+      const label = document.getElementById('summaryToggleLabel');
+      const chevron = document.getElementById('summaryChevron');
+      if (!wrapper || !btn) return;
+
+      const isHidden = wrapper.classList.contains('hidden');
+      if (isHidden) {
+        wrapper.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      } else {
+        wrapper.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function toggleReadingCardPanel(cardKey) {
+      const wrapper = document.getElementById(`readingBodyWrapper-${cardKey}`);
+      const btn = document.getElementById(`readingToggleBtn-${cardKey}`);
+      const label = document.getElementById(`readingToggleLabel-${cardKey}`);
+      const chevron = document.getElementById(`readingChevron-${cardKey}`);
+      if (!wrapper || !btn) return;
+
+      const isHidden = wrapper.classList.contains('hidden');
+      if (isHidden) {
+        wrapper.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      } else {
+        wrapper.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
     }
 
     function promptRemoveSavedQuote(idx, btn) {
@@ -2973,13 +3083,16 @@
         Array.isArray(cachedData.absi) && cachedData.absi.length > 0 &&
         Array.isArray(cachedData.jft) && cachedData.jft.length > 0;
 
-      if (isCompleteCache) {
+        if (isCompleteCache) {
         CANONICAL_ORDER.forEach((k) => {
           const override = getOverrideForCard(dateKey, k);
           renderReadingCard(k, override || cachedData[k]);
         });
+        generateDailyReadingsSummary();
         return;
       }
+
+      renderCardSkeleton('summary');
 
       const [aaResult, jftResult] = await Promise.allSettled([
         fetchAaReadingsFromSources(dateKey),
@@ -3003,6 +3116,222 @@
         const override = getOverrideForCard(dateKey, k);
         renderReadingCard(k, override || merged[k]);
       });
+
+      generateDailyReadingsSummary();
+    }
+
+    // =========================================================================
+    // 6B. DAILY READINGS SUMMARY GENERATOR (GEMINI API + SMART FALLBACK)
+    // =========================================================================
+    const FALLBACK_REFLECTION_QUESTIONS = {
+      tfh: 'Where in today’s routine can you pause and put that spiritual principle into action?',
+      dr: 'How might practicing this truth change the way you respond to whatever is in front of you today?',
+      absi: 'What old habit of thinking are you willing to set aside in light of this reminder today?',
+      jft: 'What is one simple, concrete step you can take just for today to live this out?'
+    };
+
+    function buildExtractiveFallbackSummary() {
+      const items = [];
+      const insights = [];
+
+      CANONICAL_ORDER.forEach((k) => {
+        const rItems = currentReadings[k] || [];
+        if (!rItems.length) return;
+        const bodyParagraphs = rItems
+          .filter((it) => it.type === 'paragraph' && it.text.length > 35)
+          .map((it) => it.text);
+        const sourceText = bodyParagraphs.join(' ') || itemsToPlainText(rItems);
+        const sentences = sourceText
+          .replace(/\s+/g, ' ')
+          .match(/[^.!?]+[.!?]+/g) || [sourceText];
+        const concise = sentences.slice(0, 2).join(' ').trim();
+        if (concise) {
+          const question = FALLBACK_REFLECTION_QUESTIONS[k] || 'How does this insight speak to your life today?';
+          items.push({ type: 'subheading', text: CARD_META[k].title });
+          items.push({ type: 'paragraph', text: `${concise} ${question}` });
+          insights.push(CARD_META[k].title);
+        }
+      });
+
+      if (insights.length) {
+        items.push({ type: 'subheading', text: 'Today’s Unifying Thread' });
+        items.push({
+          type: 'paragraph',
+          text: `Taken together, ${insights.join(', ')} weave a common thread for today—inviting us to pause, notice how their shared insights echo one another, and carry their combined message forward. How will you let this shared theme guide your choices and attitude over the next twenty-four hours?`
+        });
+      }
+
+      return items;
+    }
+
+    function ensureEndsWithQuestion(text, fallbackQuestion) {
+      const trimmed = String(text || '').trim();
+      if (!trimmed) return fallbackQuestion;
+      if (trimmed.endsWith('?')) return trimmed;
+      return `${trimmed.replace(/[.!]+$/, '')}. ${fallbackQuestion}`;
+    }
+
+    async function callGeminiSummaryApi(promptText, dateKey) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const dateSeed = Number(String(dateKey || '').replace(/\D/g, '')) || 20260101;
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        systemInstruction: {
+          parts: [{
+            text: "You are a thoughtful, grounded recovery companion. Craft deeply thought-provoking, introspective reflections on daily recovery readings—uncovering the deeper spiritual insight and personal invitation in each individual reading, and weaving the four readings together into a truly organic unifying thread drawn directly from their shared themes. Every single reading summary AND the final unifying thread MUST conclude with a direct, thought-provoking question addressed to the reader. Return valid JSON only matching the requested schema."
+          }]
+        },
+        generationConfig: {
+          temperature: 0,
+          seed: dateSeed,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              tfh: { type: "STRING" },
+              dr: { type: "STRING" },
+              absi: { type: "STRING" },
+              jft: { type: "STRING" },
+              takeaway: { type: "STRING" }
+            },
+            required: ["tfh", "dr", "absi", "jft", "takeaway"]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Empty summary response');
+          return JSON.parse(rawJson);
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    async function fetchSharedDailySummary(dateKey) {
+      try {
+        const res = await fetchWithTimeout(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v7_${dateKey}`, 4500);
+        const parsed = JSON.parse(res);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+          return parsed.items;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function publishSharedDailySummary(dateKey, items) {
+      try {
+        await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v7_${dateKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dateKey, items })
+        });
+      } catch (e) {}
+    }
+
+    async function generateDailyReadingsSummary() {
+      const dateKey = activeDateKey;
+      const cacheKey = `${SUMMARY_CACHE_PREFIX}${dateKey}`;
+
+      // 1. Return existing singular summary for this date if already cached locally
+      try {
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+            renderReadingCard('summary', parsed.items);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Deduplicate concurrent generation calls for the same date
+      if (inFlightSummaryPromises.has(dateKey)) {
+        return inFlightSummaryPromises.get(dateKey);
+      }
+
+      const availableKeys = CANONICAL_ORDER.filter((k) => (currentReadings[k] || []).length > 0);
+      if (!availableKeys.length) {
+        renderReadingCard('summary', []);
+        return;
+      }
+
+      const task = (async () => {
+        renderCardSkeleton('summary');
+
+        // 3. Check shared daily summary so every visitor gets the exact same generation
+        const sharedItems = await fetchSharedDailySummary(dateKey);
+        if (sharedItems && sharedItems.length) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ dateKey, items: sharedItems }));
+          } catch (e) {}
+          renderReadingCard('summary', sharedItems);
+          return;
+        }
+
+        const promptSections = CANONICAL_ORDER.map((k) => {
+          const text = itemsToPlainText(currentReadings[k]);
+          return `### ${CARD_META[k].title} (${k})\n${text || 'Not available today.'}`;
+        }).join('\n\n');
+
+        const promptText =
+          `Reflect on each of today's four recovery readings (${formatDateKeyLong(dateKey)}) in 2–3 thought-provoking, introspective sentences each, ending every single individual reading summary with a direct, thought-provoking question addressed to the reader. Go beyond a dry recap: distill the deeper spiritual truth, inner tension, or personal invitation in each reading before posing that closing question. Then, in 'takeaway' (2–3 sentences), create a truly unifying thread that organically ties today's four readings together—letting the synthesis emerge naturally from the specific themes, echoes, and complementary insights within these four texts—and make sure the very final sentence of 'takeaway' ALSO asks the reader a meaningful, thought-provoking question that brings all four readings home. If a reading says "Not available today.", state briefly that it was unavailable.\n\n${promptSections}`;
+
+        let summaryItems = [];
+        try {
+          const aiData = await callGeminiSummaryApi(promptText, dateKey);
+          CANONICAL_ORDER.forEach((k) => {
+            if ((currentReadings[k] || []).length > 0 && aiData[k]) {
+              summaryItems.push({ type: 'subheading', text: CARD_META[k].title });
+              summaryItems.push({
+                type: 'paragraph',
+                text: ensureEndsWithQuestion(aiData[k], FALLBACK_REFLECTION_QUESTIONS[k])
+              });
+            }
+          });
+          if (aiData.takeaway) {
+            summaryItems.push({ type: 'subheading', text: 'Today’s Unifying Thread' });
+            summaryItems.push({
+              type: 'paragraph',
+              text: ensureEndsWithQuestion(
+                aiData.takeaway,
+                'How will you carry this shared thread into your thoughts and actions today?'
+              )
+            });
+          }
+        } catch (e) {
+          summaryItems = buildExtractiveFallbackSummary();
+        }
+
+        if (summaryItems.length) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({
+              dateKey,
+              items: summaryItems
+            }));
+          } catch (e) {}
+          publishSharedDailySummary(dateKey, summaryItems);
+        }
+
+        renderReadingCard('summary', summaryItems);
+      })().finally(() => {
+        inFlightSummaryPromises.delete(dateKey);
+      });
+
+      inFlightSummaryPromises.set(dateKey, task);
+      return task;
     }
 
     // =========================================================================
@@ -3201,7 +3530,7 @@
     function renderSavedReadingsArchive() {
       const allSaved = getSavedReadingsList().sort((a, b) => {
         if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
-        return CANONICAL_ORDER.indexOf(a.readingType) - CANONICAL_ORDER.indexOf(b.readingType);
+        return ALL_ARCHIVE_ORDER.indexOf(a.readingType) - ALL_ARCHIVE_ORDER.indexOf(b.readingType);
       });
 
       const badge = document.getElementById('savedReadingsCountBadge');
@@ -3558,7 +3887,7 @@
     async function exportSavedReadingsToDocx(mode = 'filtered', singleId = null) {
       const allSaved = getSavedReadingsList().sort((a, b) => {
         if (a.dateKey !== b.dateKey) return b.dateKey.localeCompare(a.dateKey);
-        return CANONICAL_ORDER.indexOf(a.readingType) - CANONICAL_ORDER.indexOf(b.readingType);
+        return ALL_ARCHIVE_ORDER.indexOf(a.readingType) - ALL_ARCHIVE_ORDER.indexOf(b.readingType);
       });
 
       let readingsToExport = allSaved;
@@ -4044,8 +4373,8 @@
       purgeLegacyCaches();
       updateTodayHeader();
       pickRandomQuote();
-      initSobrietyTracker();
       renderSavedQuotesArchive();
+      initSobrietyTracker();
       loadAllReadingsForDate(activeDateKey, false);
       renderSavedReadingsArchive();
       loadNoteForDate(activeDateKey);
