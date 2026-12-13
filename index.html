@@ -4,6 +4,83 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily Recovery Readings</title>
+  <!-- Cross-Browser Sunrise Favicon (Inline SVG + Dynamic 64x64 PNG Data URI) -->
+  <link id="dynamicFaviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230369A1'/%3E%3Ccircle cx='32' cy='34' r='11' fill='%23FDE68A'/%3E%3Cpath d='M32 13v5M16 21l3.5 3.5M48 21l-3.5 3.5M11 34h5M48 34h5' stroke='%23FDE68A' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M12 43c6-3 13-3 20 0s14 3 20 0v9c0 3.3-2.7 6-6 6H18c-3.3 0-6-2.7-6-6v-9z' fill='%23E0F2FE'/%3E%3Cpath d='M15 48c5.5-2.2 11.5-2.2 17 0s11.5 2.2 17 0' fill='none' stroke='%230284C7' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="dynamicFaviconPng" rel="shortcut icon" type="image/png" href="" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" href="" />
+  <script>
+    (function () {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        var ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#0369A1';
+          ctx.beginPath();
+          ctx.moveTo(16, 0);
+          ctx.lineTo(48, 0);
+          ctx.quadraticCurveTo(64, 0, 64, 16);
+          ctx.lineTo(64, 48);
+          ctx.quadraticCurveTo(64, 64, 48, 64);
+          ctx.lineTo(16, 64);
+          ctx.quadraticCurveTo(0, 64, 0, 48);
+          ctx.lineTo(0, 16);
+          ctx.quadraticCurveTo(0, 0, 16, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#FDE68A';
+          ctx.beginPath();
+          ctx.arc(32, 34, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#FDE68A';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          var rays = [
+            [32, 13, 32, 18],
+            [16, 21, 19.5, 24.5],
+            [48, 21, 44.5, 24.5],
+            [11, 34, 16, 34],
+            [48, 34, 53, 34]
+          ];
+          for (var i = 0; i < rays.length; i++) {
+            ctx.beginPath();
+            ctx.moveTo(rays[i][0], rays[i][1]);
+            ctx.lineTo(rays[i][2], rays[i][3]);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#E0F2FE';
+          ctx.beginPath();
+          ctx.moveTo(12, 43);
+          ctx.quadraticCurveTo(22, 39.5, 32, 43);
+          ctx.quadraticCurveTo(42, 46.5, 52, 43);
+          ctx.lineTo(52, 52);
+          ctx.quadraticCurveTo(52, 58, 46, 58);
+          ctx.lineTo(18, 58);
+          ctx.quadraticCurveTo(12, 58, 12, 52);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(15, 48);
+          ctx.quadraticCurveTo(23.5, 45.2, 32, 48);
+          ctx.quadraticCurveTo(40.5, 50.8, 49, 48);
+          ctx.stroke();
+
+          var pngUrl = canvas.toDataURL('image/png');
+          var pngLink = document.getElementById('dynamicFaviconPng');
+          var appleLink = document.getElementById('dynamicAppleTouchIcon');
+          if (pngLink) pngLink.href = pngUrl;
+          if (appleLink) appleLink.href = pngUrl;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- JSZip for valid, spec-compliant .docx generation -->
@@ -107,6 +184,17 @@
     .reading-scale-2 .reading-body { font-size: 1.2rem; line-height: 1.86; }
     .reading-scale-3 .reading-body { font-size: 1.34rem; line-height: 1.9; }
 
+    /* Daily Quote Font Scaling (matches A- / A+ reading scale) */
+    .reading-scale-0 #quoteText { font-size: 1rem; line-height: 1.62; }
+    .reading-scale-1 #quoteText { font-size: 1.15rem; line-height: 1.68; }
+    .reading-scale-2 #quoteText { font-size: 1.32rem; line-height: 1.74; }
+    .reading-scale-3 #quoteText { font-size: 1.5rem; line-height: 1.78; }
+
+    .reading-scale-0 #quoteSource { font-size: 0.72rem; }
+    .reading-scale-1 #quoteSource { font-size: 0.8rem; }
+    .reading-scale-2 #quoteSource { font-size: 0.9rem; }
+    .reading-scale-3 #quoteSource { font-size: 1rem; }
+
     .reading-body p {
       margin-top: 0;
       margin-bottom: 1rem;
@@ -155,6 +243,45 @@
     .skeleton-line {
       background-color: var(--bg-subtle);
       animation: pulseBar 1.5s ease-in-out infinite;
+    }
+
+    /* Recovery Chip / Medallion Styles */
+    .recovery-chip {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 14px -3px rgba(15, 23, 42, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .recovery-chip::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+    .recovery-chip-locked {
+      background: var(--bg-card);
+      border: 1.5px dashed var(--border-color);
+      box-shadow: none;
+      color: var(--text-muted);
+    }
+    .recovery-chip-locked::before {
+      border-color: var(--border-color);
+      opacity: 0.55;
+    }
+
+    @keyframes celebrationPop {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .celebration-animate {
+      animation: celebrationPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Print Layout Optimization */
@@ -284,6 +411,171 @@
           </div>
         </div>
       </div>
+
+      <!-- Sobriety & Clean Time Counter (Collapsed by Default, Persistent Once Opened) -->
+      <div id="sobrietyTrackerCard" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-5 sm:p-7 text-left">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-tight">Sobriety &amp; Clean Time</h2>
+              <p id="sobrietyStartDateSubtitle" class="text-[11px] text-[var(--text-muted)]">Set your clean or sobriety date to track milestones</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="sobrietyEditDateBtn" onclick="openSobrietyDateForm(true)" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Change Date</span>
+            </button>
+
+            <button
+              type="button"
+              id="sobrietyTrackerToggleBtn"
+              aria-expanded="false"
+              aria-controls="sobrietyTrackerBody"
+              onclick="toggleSobrietyTrackerPanel()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <span id="sobrietyTrackerToggleLabel">Show</span>
+              <svg id="sobrietyTrackerChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Tracker Body (Collapsed by Default Until Opened) -->
+        <div id="sobrietyTrackerBody" class="hidden mt-5 pt-5 border-t border-[var(--border-color)] space-y-5">
+          <!-- Date & Optional Time Input Form -->
+          <form id="sobrietyDateForm" onsubmit="saveSobrietyDate(event)" class="rounded-xl surface-subtle p-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="sobrietyDateInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Sobriety / Clean Date</label>
+                <input id="sobrietyDateInput" type="date" required class="w-full rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+              </div>
+              <div>
+                <label for="sobrietyTimeInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Start Time (Optional)</label>
+                <input id="sobrietyTimeInput" type="time" value="00:00" class="w-full rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-2">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent)] text-white dark:text-slate-950 hover:opacity-90 transition-opacity cursor-pointer">
+                  Save Clean Date
+                </button>
+                <button type="button" id="sobrietyCancelEditBtn" onclick="cancelSobrietyDateForm()" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+                  Cancel
+                </button>
+              </div>
+              <button type="button" id="sobrietyClearBtn" onclick="promptClearSobrietyDate(this)" class="hidden text-xs font-medium text-[var(--text-muted)] hover:text-rose-500 cursor-pointer">
+                Reset Tracker
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Breakdown Display with Clickable Left/Right Arrows -->
+          <div id="sobrietyLiveDisplay" class="hidden space-y-5">
+            <div class="rounded-2xl surface-subtle p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 sm:gap-4">
+                <button
+                  type="button"
+                  onclick="cycleSobrietyBreakdown(-1)"
+                  aria-label="Previous time unit"
+                  title="Previous time breakdown"
+                  class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors shrink-0 cursor-pointer"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+
+                <div class="text-center flex-1 min-w-0 px-1">
+                  <p id="sobrietyBreakdownLabel" class="text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)] mb-1">Days</p>
+                  <p id="sobrietyBreakdownValue" class="font-serif-reading text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-tight tabular-nums break-words">
+                    0 Days
+                  </p>
+                  <p id="sobrietyBreakdownSubtext" class="text-xs text-[var(--text-muted)] mt-1">One day at a time</p>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="cycleSobrietyBreakdown(1)"
+                  aria-label="Next time unit"
+                  title="Next time breakdown"
+                  class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors shrink-0 cursor-pointer"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Quick Unit Selector Pills -->
+              <div id="sobrietyUnitPills" class="flex flex-wrap items-center justify-center gap-1.5 mt-4 pt-3.5 border-t border-[var(--border-color)]">
+                <button type="button" onclick="setSobrietyBreakdownMode(0)" data-sobriety-mode="0" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Seconds</button>
+                <button type="button" onclick="setSobrietyBreakdownMode(1)" data-sobriety-mode="1" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Min &amp; Sec</button>
+                <button type="button" onclick="setSobrietyBreakdownMode(2)" data-sobriety-mode="2" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Hours</button>
+                <button type="button" onclick="setSobrietyBreakdownMode(3)" data-sobriety-mode="3" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Days</button>
+                <button type="button" onclick="setSobrietyBreakdownMode(4)" data-sobriety-mode="4" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Months &amp; Days</button>
+                <button type="button" onclick="setSobrietyBreakdownMode(5)" data-sobriety-mode="5" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer">Years, Months &amp; Days</button>
+              </div>
+            </div>
+
+            <!-- Milestone Celebration Banner (Placed Between Counter & Achievements) -->
+            <div id="sobrietyCelebrationBanner" class="hidden celebration-animate rounded-2xl p-4 sm:p-5 border border-[var(--accent)]/40 bg-[var(--accent-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div class="flex items-center gap-3.5">
+                <div id="sobrietyCelebrationChip" class="shrink-0"></div>
+                <div>
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">Milestone Celebration</span>
+                  <h3 id="sobrietyCelebrationTitle" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)]">Congratulations!</h3>
+                  <p id="sobrietyCelebrationMessage" class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">You reached a new recovery milestone.</p>
+                </div>
+              </div>
+              <button type="button" onclick="dismissSobrietyCelebration()" class="self-end sm:self-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] hover:opacity-85 cursor-pointer shrink-0">
+                Celebrate &amp; Dismiss
+              </button>
+            </div>
+
+            <!-- Collapsible Achievements & Recovery Badges Section (Collapsed by Default) -->
+            <div class="pt-4 border-t border-[var(--border-color)]">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Achievements &amp; Recovery Badges</span>
+                  <span id="sobrietyBadgeSummary" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">0 Earned</span>
+                  <span id="sobrietyNextMilestoneLabel" class="text-[11px] text-[var(--text-muted)]"></span>
+                </div>
+
+                <button
+                  type="button"
+                  id="sobrietyAchievementsToggleBtn"
+                  aria-expanded="false"
+                  aria-controls="sobrietyAchievementsBody"
+                  onclick="toggleSobrietyAchievementsPanel()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                >
+                  <span id="sobrietyAchievementsToggleLabel">Show</span>
+                  <svg id="sobrietyAchievementsChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Collapsed by default -->
+              <div id="sobrietyAchievementsBody" class="hidden mt-4">
+                <div id="sobrietyAchievementsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 1x4 Single-Column Vertical Stack of Daily Reading Cards -->
@@ -300,9 +592,9 @@
               </svg>
               <span>Save</span>
             </button>
-            <button type="button" onclick="openEditModal('tfh')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+            <button type="button" onclick="shareReadingCard('tfh')" title="Share reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
             </button>
             <button type="button" onclick="copyReadingCard('tfh')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
@@ -326,9 +618,9 @@
               </svg>
               <span>Save</span>
             </button>
-            <button type="button" onclick="openEditModal('dr')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+            <button type="button" onclick="shareReadingCard('dr')" title="Share reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
             </button>
             <button type="button" onclick="copyReadingCard('dr')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
@@ -352,9 +644,9 @@
               </svg>
               <span>Save</span>
             </button>
-            <button type="button" onclick="openEditModal('absi')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+            <button type="button" onclick="shareReadingCard('absi')" title="Share reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
             </button>
             <button type="button" onclick="copyReadingCard('absi')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
@@ -378,9 +670,9 @@
               </svg>
               <span>Save</span>
             </button>
-            <button type="button" onclick="openEditModal('jft')" title="Edit or paste text" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+            <button type="button" onclick="shareReadingCard('jft')" title="Share reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
             </button>
             <button type="button" onclick="copyReadingCard('jft')" title="Copy reading" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
@@ -474,6 +766,34 @@
             </button>
           </div>
           <div id="savedNotesList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Themed Daily, Monthly & Year-So-Far Visit Counter (Directly Above Saved Readings) -->
+    <section aria-label="Visit Counter" class="no-print max-w-3xl mx-auto w-full">
+      <div class="surface-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Visit Counter</p>
+            <p id="visitorPeriodLabel" class="text-[11px] text-[var(--text-muted)]">Tracking daily 11th step practice throughout the year</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Today</p>
+            <p id="visitorCountDaily" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">This Month</p>
+            <p id="visitorCountMonthly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
+          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Year So Far</p>
+            <p id="visitorCountYearly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
+          </div>
         </div>
       </div>
     </section>
@@ -663,66 +983,7 @@
       </form>
     </section>
 
-    <!-- Themed Daily, Monthly & Year-So-Far Visit Counter at the Very Bottom -->
-    <footer aria-label="Visit Counter" class="no-print max-w-3xl mx-auto w-full pb-4">
-      <div class="surface-card rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"></span>
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Visit Counter</p>
-            <p id="visitorPeriodLabel" class="text-[11px] text-[var(--text-muted)]">Tracking daily 11th step practice throughout the year</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Today</p>
-            <p id="visitorCountDaily" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
-          </div>
-          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">This Month</p>
-            <p id="visitorCountMonthly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
-          </div>
-          <div class="surface-subtle rounded-xl px-3.5 py-2 text-center sm:min-w-[96px]">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Year So Far</p>
-            <p id="visitorCountYearly" class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">&mdash;</p>
-          </div>
-        </div>
-      </div>
-    </footer>
-
   </main>
-
-  <!-- Edit / Paste Reading Modal -->
-  <div id="editModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="surface-card rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-        <h3 id="editModalTitle" class="font-serif-reading text-xl font-semibold text-[var(--text-primary)]">Edit Reading</h3>
-        <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <p class="text-xs text-[var(--text-muted)] leading-relaxed">
-        Paste or edit the text for today's reading below, or paste the entire AA Happy Hour page and click <strong>Split Full Page</strong>.
-      </p>
-
-      <textarea id="editModalTextarea" rows="10" class="w-full rounded-xl surface-subtle p-3.5 font-serif-reading text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"></textarea>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="resetModalToFetched()" class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] underline cursor-pointer">Reset to Source</button>
-          <button type="button" onclick="applyBulkPasteFromModal()" class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">Split Full Page</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Cancel</button>
-          <button type="button" onclick="saveModalText()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent)] text-white dark:text-slate-950 cursor-pointer">Save Text</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -730,13 +991,15 @@
     // =========================================================================
     const AA_SOURCE_URL = 'https://www.aahappyhour.com/aa-daily-readings/';
     const JFT_SOURCE_URL = 'https://jft.na.org/';
-    const CACHE_PREFIX = 'recovery_readings_cache_v28_';
-    const OVERRIDE_PREFIX = 'recovery_readings_override_v28_';
+    const JFT_FALLBACK_URL = 'https://www.jftna.org/jft/';
+    const CACHE_PREFIX = 'recovery_readings_cache_v34_';
+    const OVERRIDE_PREFIX = 'recovery_readings_override_v34_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const VISITOR_NAMESPACE = 'dailyrecoveryreadings-online-v2';
     const VISITOR_STORAGE_KEY = 'recovery_visitors_v2';
+    const SOBRIETY_STORAGE_KEY = 'recovery_sobriety_tracker_v1';
 
     const CARD_META = {
       tfh: { key: 'tfh', title: 'Twenty-Four Hours a Day', bodyId: 'card-body-tfh' },
@@ -760,7 +1023,6 @@
     let currentReadings = { tfh: [], dr: [], absi: [], jft: [] };
     let lastQuoteIndex = -1;
     let currentQuoteObj = { text: 'One day at a time.', source: 'Recovery Fellowship Wisdom' };
-    let modalEditingCardKey = null;
 
     let savedReadingsTypeFilter = 'all';
     let savedReadingsDateFilter = 'all';
@@ -899,7 +1161,6 @@
     // 4. DEDUPLICATED DAILY RECOVERY WISDOM QUOTES & SAVED QUOTES ARCHIVE
     // =========================================================================
     const RAW_CURATED_QUOTES = [
-      // Core Fellowship & Recovery Wisdom
       { text: 'One day at a time.', source: 'Recovery Fellowship Wisdom' },
       { text: 'First things first.', source: 'Recovery Fellowship Wisdom' },
       { text: 'Progress, not perfection.', source: 'Recovery Fellowship Wisdom' },
@@ -920,8 +1181,6 @@
       { text: 'Willingness is the key that unlocks every door in recovery.', source: 'Recovery Fellowship Wisdom' },
       { text: 'Pause when agitated or doubtful, and ask for the right thought or action.', source: 'Alcoholics Anonymous, p. 87' },
       { text: 'Just for today I will try to live through this day only, and not tackle my whole life problem at once.', source: 'Just for Today' },
-
-      // Recovered.org — Recovery Quotes
       { text: "Addiction, at its worst, is akin to having Stockholm Syndrome. You're like a hostage who has developed an irrational affection for your captor. They can abuse you, torture you, even threaten to kill you, and you'll remain inexplicably and disturbingly loyal.", source: 'Anne Clendening, writer and yoga instructor' },
       { text: 'An addict is someone who uses their body to tell society that something is wrong.', source: 'Stella Adler, actress' },
       { text: 'Asking for help is really the beginning of any sort of recovery process.', source: 'Marc Maron, comedian' },
@@ -933,8 +1192,6 @@
       { text: 'I really mean when I say my biggest fear in early recovery was that I would never have fun again. The beautiful truth is that recovery has given me freedom and the confidence to go out in the world and leave my own mark.', source: 'Tom Stoddart, photojournalist' },
       { text: "Recovery is not simple abstinence. It's about healing the brain, remembering how to feel, learning how to make good decisions, becoming the kind of person who can engage in healthy relationships, cultivating the willingness to accept help from others, daring to be honest, and opening up to doing.", source: 'Debra Jay, addiction specialist' },
       { text: "Being a drug addict in recovery is actually a great place to be because you're forced to be looking at the rancid layers of the onion that you've been carrying around for a lifetime. Whatever degree of struggle it offers me, I'm actually grateful for. It keeps me working towards change, it gives me the desire for change.", source: 'Anthony Kiedis, rockstar' },
-
-      // Recovered.org — Addiction Quotes
       { text: 'If you can quit for a day, you can quit for a lifetime.', source: 'Benjamin Alire Sáenz, writer' },
       { text: "The initial journey towards sobriety is a delicate balance between insight into one's desire for escape and abstinence from one's addiction.", source: 'Debra L. Kaplan, therapist' },
       { text: 'All the suffering, stress, and addiction comes from not realizing you already are what you are looking for.', source: 'Jon Kabat-Zinn, doctor and author' },
@@ -945,8 +1202,6 @@
       { text: "That inner dialogue proves to us, 'You're not capable of change. You are weak. You're staying stuck.' And when you break that cycle, the empowerment that comes out of it, that says, 'I'm not weak, I'm actually strong, I've proven to myself that I am capable of change,' and I believe people are capable of big changes.", source: 'Drew Barrymore, actress' },
       { text: 'People who go through rehab or a halfway house walk a tough road together and not all of them make it. We knew we faced a powerful adversary that demanded respect. Unlike combat, the adversary was inside us.', source: 'Rob Delaney, comedian and actor' },
       { text: "As I've had to remind myself, if you have a problem, getting help is a sign of courage, not weakness or failure. With acceptance and humility, I continue to avail myself with the help of so many people and I am grateful to all those who are there for me. I hope down the road I can offer an example to others who are struggling.", source: 'Ben Affleck, actor' },
-
-      // Recovered.org — Celebrity Recovery Quotes
       { text: "I change when I'm drunk. I'm one of those people who changes… There is something in any person who drinks in a way that's clearly not good for them, something that is attracted to that chaos.", source: 'Daniel Radcliffe, actor' },
       { text: "Getting sober was the single bravest thing I've ever done, and will ever do, in my life. Being courageous enough to acknowledge it privately with my family and friends. Working really hard at solidifying it, getting support around it, and being healthy. And then talking about it publicly. That is the single greatest accomplishment of my life.", source: 'Jamie Lee Curtis, actress' },
       { text: 'The idea that the creative endeavor and mind-altering substances are entwined is one of the great pop-intellectual myths of our time… Substance abusing writers are just substance abusers—common garden variety drunks and druggies, in other words.', source: 'Stephen King, writer' },
@@ -956,149 +1211,38 @@
       { text: "Like, at first it's fine and you think you have a dark side – it's exciting – and then you realize the dark side wins every time if you decide to indulge in it.", source: 'Lana Del Rey, singer-songwriter' },
       { text: "I don't drink or do drugs anymore. I realized I wasn't going to live up to my potential, and that scared the hell out of me. I thought, 'Wow, I'm actually gonna ruin my life. I'm really gonna ruin it.'", source: 'Bradley Cooper, actor and filmmaker' },
       { text: "I got sober. I stopped killing myself with alcohol. I began to think: 'Wait a minute – if I can stop doing this, what are the possibilities?' And slowly it dawned on me that it was maybe worth the risk.", source: 'Craig Ferguson, television host' },
-
-      // Recovered.org — Sobriety Quotes
       { text: "Your best days are ahead of you. The movie starts when the guy gets sober and puts his life back together; it doesn't end there.", source: 'Bucky Sinister, author' },
       { text: "Somebody once asked me how I define sobriety, and my response was 'liberation from dependence'.", source: 'Leslie Jamison, author' },
       { text: "Being in recovery has given me everything of value that I have in my life. Integrity, honesty, fearlessness, faith, a relationship with God, and most of all gratitude. It's given me a beautiful family and an amazing career. I'm under no illusions where I would be without the gift of alcoholism and the chance to recover from it.", source: 'Rob Lowe, actor' },
       { text: "When I got sober, I thought giving up was saying goodbye to all the fun and all the sparkle, and it turned out to be just the opposite. That's when the sparkle started for me.", source: 'Mary Karr, poet' },
       { text: 'I chose sober because I wanted a better life. I stay sober because I got one.', source: 'Unknown' },
-      { text: '[Without sobriety] I would never be sitting here with you, no way, no chance. I never would have been able to have the relationships that I do. I never would have been able to take care of my father the way I did when he was sick. So many things.', source: 'Bradley Cooper, actor and filmmaker' },
       { text: 'Getting sober is a radically creative act.', source: 'Meredith Bell, author' },
-      { text: "I think it's important for me to show the world that sobriety hasn't made me soft. I'm on a mission to prove I'm still a nutcase.", source: 'Steve-O, television personality' },
-
-      // Recovered.org — Alcoholism Quotes
       { text: 'First you take a drink, then the drink takes a drink, then the drink takes you.', source: 'F. Scott Fitzgerald, author' },
-      { text: "I once heard a sober alcoholic say that drinking never made him happy, but it made him feel like he was going to be happy in about fifteen minutes. That was exactly it, and I couldn't understand why the happiness never came, couldn't see that alcohol kept me trapped in a world of illusion, procrastination, paralysis. I lived always in the future, never in the present. Next time, next time! Next time I drank it would be different, next time it would make me feel good again. And all my efforts were doomed because already drinking hadn't made me feel good in years.", source: 'Heather King, author' },
-      { text: "I wanted a drink [because] I didn't want to feel what I was feeling, and a voice within was telling me that I needed a drink, that I couldn't bear it without it. But that voice is a liar. You can always bear the pain. It'll hurt, it'll burn like acid in an open wound, but you can stand it. And, as long as you can make yourself go on choosing the pain over the relief, you can keep going.", source: 'Lawrence Block, author' },
-      { text: "The problem of alcohol is, it's just too easy. It's everywhere. At least hard drugs, you have to have a dealer. All I know is, I could feel its presence in an ominous, daunting way that was preventing me from being my higher self.", source: 'Ben Harper, singer-songwriter' },
       { text: "When was the last time you woke up and wished you'd had just one more drink the night before? I have never regretted not drinking. Say this to yourself, and you'll get through anything.", source: 'Meredith Bell, author' },
-      { text: 'When I was growing up, when I thought of an alcoholic, I thought of some toothless old guy in a trench coat in a basement somewhere. I just never thought that would apply to me. That type of stigma kept me from getting the help that I needed when I knew I needed it.', source: 'Joe Manganiello, actor' },
-      { text: 'I was mad at that bottle. At how it allowed me to stay complacent and numb.', source: 'Jessica Simpson, singer' },
-      { text: "For people who drink too much, the problem isn't really about booze. It's about an inability to deal with life ... What giving up booze does is allow you to look at yourself through an untainted mirror for the first time.", source: 'Colin Farrell, actor' },
-      { text: "Rehab isn't what finally got me sober. It was nearly losing everything and finally seeing that whatever benefit I thought alcohol gave me was outweighed by what it would cost me… 'You're removing the capacity to be present, not just in the bad moments.' You're numbing the good feelings. You're numbing everything. It's profoundly selfish.", source: 'Elizabeth Vargas, television journalist' },
       { text: 'Alcoholism is a devastating, potentially fatal disease. The primary symptom of having it is telling everyone—including yourself—that you are not an alcoholic.', source: 'Herbert L. Gravitz & Julie D. Bowden, authors' },
-      { text: "It's been said that alcoholics are egomaniacs with low self-esteem. It's the perfect description. Being larger than life and yet your pride is crushed with self-loathing.", source: 'Gary Oldman, actor' },
-      { text: "I think once I made up my mind that I was allergic to alcohol, and that's what I learned, it made sense to me. And I think it was kind of pointed out that you know if you were allergic to strawberries, you wouldn't eat strawberries. And that made sense to me.", source: 'Betty Ford' },
-
-      // Recovered.org — Drug Abuse Quotes
       { text: 'At first, addiction is maintained by pleasure, but the intensity of the pleasure gradually diminishes and addiction is then maintained by the avoidance of pain.', source: 'Frank Tallis, psychologist' },
-      { text: 'I used to think a drug addict was someone who lived on the far edges of society. Wild-eyed, shaven-headed and living in a filthy squat. That was until I became one.', source: 'Cathryn Kemp, writer' },
-      { text: "Most addicts I have talked to report a similar experience. They did not start using drugs for any reason they can remember. They just drifted along until they got hooked. If you have never been addicted, you can have no clear idea what it means to need junk with the addict's special need. You don't decide to be an addict. One morning you wake up sick and you're an addict.", source: 'William S. Burroughs, writer' },
-      { text: 'Drugs are a waste of time. They destroy your memory and your self-respect and everything that goes along with your self esteem.', source: 'Kurt Cobain, rockstar' },
-      { text: 'People use drugs, legal and illegal, because their lives are intolerably painful or dull. They hate their work and find no rest in their leisure. They are estranged from their families and their neighbors. It should tell us something that in healthy societies drug use is celebrative, convivial, and occasional, whereas among us it is lonely, shameful, and addictive. We need drugs, apparently, because we have lost each other.', source: 'Wendell Berry, writer' },
       { text: 'Not all addictions are rooted in abuse or trauma, but I do believe they can all be traced to painful experience. A hurt is at the center of all addictive behaviors.', source: 'Gabor Maté, doctor and addiction expert' },
-      { text: "I've wanted to feel pleasure to the point of insanity. They call it getting high because it's wanting to know that higher level, that godlike level. You want to touch the heavens, you want to feel glory and euphoria, but the trick is it takes work. You can't buy it, you can't get it on a street corner, you can't steal it or inject it or shove it up your ass, you have to earn it.", source: 'Anthony Kiedis, rockstar' },
-      { text: "There's not a drug on Earth that can make life meaningful.", source: 'Sarah Kane, playwright' },
-      { text: 'People always want to ask me about my drug problem—I never had a drug problem; I had a self-esteem problem!', source: 'Gloria Gaynor, singer' },
-      { text: "That's at least in part why I ingested chemical waste—it was a kind of desire to abbreviate myself. To present the CliffNotes of the emotional me, as opposed to the twelve-column read. I used to refer to my drug use as putting the monster in the box. I wanted to be less, so I took more—simple as that.", source: 'Carrie Fisher, actress' },
-
-      // Recovered.org — Daily Quotes & Mantras
       { text: "You're not responsible for your disease, but you are responsible for your behavior.", source: 'Daily Recovery Mantra' },
       { text: 'Sobriety is a journey, not a destination.', source: 'Daily Recovery Mantra' },
-      { text: 'I can change my story.', source: 'Daily Recovery Mantra' },
       { text: 'I deserve to be sober.', source: 'Daily Recovery Mantra' },
-      { text: 'I refuse to give up on myself.', source: 'Daily Recovery Mantra' },
-      { text: 'Failure is a stepping stone.', source: 'Daily Recovery Mantra' },
       { text: 'What I do today creates a better tomorrow.', source: 'Daily Recovery Mantra' },
-      { text: 'I am becoming who I want to be.', source: 'Daily Recovery Mantra' },
       { text: 'I am worthy of inner peace.', source: 'Daily Recovery Mantra' },
-      { text: 'I accept myself completely.', source: 'Daily Recovery Mantra' },
-
-      // Recovered.org — Quotes for Self-Love
       { text: 'One of the hardest things was learning that I was worth recovery.', source: 'Demi Lovato, actress and singer' },
       { text: 'I have come to believe that caring for myself is not self-indulgent. Caring for myself is an act of survival.', source: 'Audre Lorde, writer and womanist' },
-      { text: 'The real difficulty is to overcome how you think about yourself.', source: 'Maya Angelou, poet and activist' },
-      { text: 'In order to love who you are, you cannot hate the experiences that shaped you.', source: 'Andrea Dykstra, author' },
-      { text: 'Love is the great miracle cure. Loving ourselves works miracles in our lives.', source: 'Louise Hay, motivational author' },
-      { text: 'Self-love is an ocean, and your heart is a vessel. Make it full, and any excess will spill over into the lives of the people you hold dear. But you must come first.', source: 'Beau Taplin, author' },
-      { text: "It took many years of vomiting up all the filth I'd been taught about myself, and half-believed, before I was able to walk on this earth as though I had a right to be here.", source: 'James Baldwin, writer' },
       { text: 'Lighten up on yourself. No one is perfect. Gently accept your humanness.', source: 'Deborah Day, author' },
-      { text: 'Forgiving yourself, believing in yourself, and choosing to love yourself are the best gifts one could receive.', source: 'Brittany Burgunder, author' },
       { text: 'Self-care is never a selfish act—it is simply good stewardship of the only gift I have, the gift I was put on earth to offer to others.', source: 'Parker Palmer, writer and speaker' },
-
-      // Recovered.org — Quotes for Finding Strength
       { text: 'We do not have to become heroes overnight. Just a step at a time, meeting each thing that comes up, seeing it is not as dreadful as it appeared, discovering we have the strength to stare it down.', source: 'Eleanor Roosevelt, first lady' },
-      { text: 'When everything seems to be going against you, remember that the airplane takes off against the wind, not with it.', source: 'Henry Ford, founder of Ford Motor Company' },
-      { text: "Sometimes when in a dark place you think you've been buried, when actually you've been planted.", source: 'Christine Caine, author' },
-      { text: "Sometimes we motivate ourselves by thinking of what we want to become. Sometimes we motivate ourselves by thinking about who we don't ever want to be again.", source: 'Shane Niemeyer, athlete and motivational speaker' },
       { text: 'Out of suffering have emerged the strongest souls; the most massive characters are seared with scars.', source: 'Khalil Gibran, writer' },
       { text: 'The way to measure your progress is backward against where you started, not against your ideal.', source: 'Dan Sullivan, entrepreneur' },
-      { text: 'When we long for life without difficulties, remind us that oaks grow strong in contrary winds and diamonds are made under pressure.', source: 'Peter Marshall, minister' },
-      { text: "We don't even know how strong we are until we are forced to bring that hidden strength forward.", source: 'Isabel Allende, writer' },
-      { text: 'Strength does not come from winning. Your struggles develop your strengths. When you go through hardships and decide not to surrender, that is strength.', source: 'Arnold Schwarzenegger, actor and politician' },
-      { text: "The human capacity for burden is like bamboo—far more flexible than you'd ever believe at first glance.", source: 'Jodi Picoult, writer' },
-
-      // Recovered.org — Quotes for Helping Others
-      { text: "I've been the lead in movies, on television shows and nominated for Emmy. But the best thing I can say about me is that people who can't stop drinking come up to me and say, 'Can you help me?' And I can say, 'Yes.'", source: 'Matthew Perry, actor' },
-      { text: 'Your addiction is not you, but it feels like you because you’ve spent so much intimate time together.', source: 'Toni Sorenson' },
-      { text: 'The healthy person finds happiness in helping others. Thus, for him, unselfishness is selfish.', source: 'Alcoholics Anonymous (AA) saying' },
       { text: 'The best way to find yourself is to lose yourself in the service of others.', source: 'Mahatma Gandhi' },
-      { text: 'Set your heart on doing good. Do it over and over again, and you will be filled with joy.', source: 'Buddha' },
-      { text: 'An effort made for the happiness of others lifts us above ourselves.', source: 'Lydia M. Child, abolitionist' },
-      { text: 'In helping others, we shall help ourselves, for whatever good we give out completes the circle and comes back to us.', source: 'Flora Edwards' },
-      { text: 'If you get, give. If you learn, teach.', source: 'Maya Angelou, poet and activist' },
-      { text: 'If you light a lamp for somebody, it will also brighten your path.', source: 'Buddha' },
-      { text: 'Dare to reach out your hand into the darkness, to pull another hand into the light.', source: 'Norman B. Rice, politician' },
-
-      // Livengrin.org — Family Support, Resilience & Caregiver Wisdom (unique additions)
-      { text: 'Recovery is an ongoing process, for both the addict and his or her family. In recovery, there is hope. And hope is a wonderful thing.', source: 'Dean Dauphinais' },
-      { text: 'The great thing in this world is not so much where we are, but in what direction we are moving.', source: 'Oliver Wendell Holmes' },
-      { text: 'Hope is being able to see that there is light despite all of the darkness.', source: 'Desmond Tutu' },
-      { text: 'It does not matter how slowly you go as long as you do not stop.', source: 'Confucius' },
-      { text: "Believe you can, and you're halfway there.", source: 'Theodore Roosevelt' },
-      { text: 'A deep sense of love and belonging is an irreducible need of all people. We are biologically, cognitively, physically, and spiritually wired to love, to be loved, and to belong.', source: 'Brené Brown' },
-      { text: "Family is not an important thing. It's everything.", source: 'Michael J. Fox' },
-      { text: "The bond that links your true family is not one of blood, but of respect and joy in each other's life.", source: 'Richard Bach' },
-      { text: 'In the end, we will remember not the words of our enemies, but the silence of our friends.', source: 'Martin Luther King Jr.' },
-      { text: "Support is not about fixing someone; it's about standing by them while they fix themselves.", source: 'Unknown' },
-      { text: 'To love someone is to see all of their magic, and to remind them of it when they have forgotten.', source: 'Unknown' },
-      { text: 'Every strike brings me closer to the next home run.', source: 'Babe Ruth' },
-      { text: "It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.", source: 'Rocky Balboa' },
-      { text: "Grit is living life like it's a marathon, not a sprint.", source: 'Angela Duckworth' },
-      { text: 'We are hard-pressed on every side, but not crushed; perplexed, but not in despair.', source: '2 Corinthians 4:8' },
-      { text: "The initial journey towards recovery is often a difficult one, but it's a journey that is well worth taking.", source: 'Unknown' },
-      { text: "Empathy is simply listening, holding space, withholding judgment, emotionally connecting, and communicating that incredibly healing message of 'You're not alone.'", source: 'Brené Brown' },
-      { text: 'You cannot save people. You can only love them.', source: 'Anaïs Nin' },
-      { text: 'Boundaries are the distance at which I can love you and me simultaneously.', source: 'Prentis Hemphill' },
       { text: 'Grant me the serenity to accept the things I cannot change, the courage to change the things I can, and the wisdom to know the difference.', source: 'The Serenity Prayer' },
-      { text: 'Sometimes the most brave thing you can do is ask for help.', source: 'Unknown' },
-      { text: 'You are enough. You have always been enough.', source: 'Unknown' },
-
-      // Alpha Rus Health — 38 Quotes for People in Recovery (unique additions)
-      { text: 'Success is the sum of small efforts, repeated day-in and day-out.', source: 'Robert Collier' },
-      { text: 'Our greatest glory is not in never falling, but in rising up every time we fail.', source: 'Ralph Waldo Emerson' },
-      { text: 'Every worthy act is difficult. Ascent is always difficult. Descent is easy and often slippery.', source: 'Mahatma Gandhi' },
-      { text: "Don't judge each day by the harvest you reap but by the seeds that you plant.", source: 'Robert Louis Stevenson' },
-      { text: 'Amazing how we can light tomorrow with today.', source: 'Elizabeth Barrett Browning' },
-      { text: 'Strength does not come from physical capacity. It comes from an indomitable will.', source: 'Mahatma Gandhi' },
-      { text: "Life doesn't get easier or more forgiving. We get stronger and more resilient.", source: 'Steve Maraboli' },
-      { text: 'Addiction is just a way of trying to get at something else. Something bigger. Call it transcendence if you want, but it’s like a rat in a maze. We all want the same thing. We all have this hole. The thing you want offers relief, but it’s a trap.', source: 'Tess Callahan' },
-      { text: 'Addiction: the disease that makes you too selfish to see the havoc that you created or care about the people whose lives you shattered.', source: 'Unknown' },
-      { text: "Sometimes you've just got to give yourself what you wish someone else would give you.", source: 'Dr. Phil' },
-      { text: 'Hardships often prepare ordinary people for an extraordinary destiny.', source: 'C.S. Lewis' },
-      { text: 'The only person you are destined to become is the person you decide to be.', source: 'Ralph Waldo Emerson' },
-      { text: 'Happiness is where we find it, but rarely where we seek it.', source: 'J. Petit Senn' },
-      { text: 'The only journey is the one within.', source: 'Rainer Maria Rilke' },
-      { text: 'Addictions … started out like magical pets, pocket monsters. They did extraordinary tricks, show you things you hadn’t seen, and were fun. But came, through some gradual dire alchemy, to make decisions for you. Eventually, they were making your most crucial life decisions. And they were … less intelligent than goldfish.', source: 'William Gibson' },
-      { text: 'Addiction is the only prison where the locks are on the inside.', source: 'Unknown' },
-      { text: 'She goes from one addiction to another. All are ways for her to not feel her feelings.', source: 'Ellen Burstyn' },
       { text: 'Sometimes the smallest step in the right direction ends up being the biggest step of your life. Tiptoe if you must, but take the step.', source: 'Naeem Callaway' },
       { text: "It always seems impossible until it's done.", source: 'Nelson Mandela' },
-      { text: "In the midst of winter, I found there was, within me, an invincible summer. And that makes me happy. For it says that no matter how hard the world pushes against me, within me, there's something stronger — something better, pushing right back.", source: 'Albert Camus' },
-      { text: 'Understanding the difference between healthy striving and perfectionism is critical to laying down the shield and picking up your life.', source: 'Brené Brown' },
-      { text: 'If we are facing in the right direction, all we have to do is keep walking.', source: 'Buddhist Proverb' },
-      { text: "If things go wrong, don't go with them.", source: 'Roger Babson' },
-      { text: 'No matter how dark the night may get, your light will never burn out.', source: 'Jeanette LeBlanc' },
       { text: "My recovery must come first so that everything I love in life doesn't have to come last.", source: 'Unknown' },
       { text: "Don't let the past steal your present.", source: 'Cherríe Moraga' },
-      { text: 'Recovery is an acceptance that your life is in shambles, and you have to change it.', source: 'Jamie Lee Curtis' },
-      { text: 'Recovery is about progression, not perfection.', source: 'Unknown' },
-      { text: 'I am not defined by my relapses but by my decision to remain in recovery despite them.', source: 'Unknown' },
       { text: 'Though no one can go back and make a brand-new start, anyone can start from now and make a brand-new ending.', source: 'Carl Bard' }
     ];
 
-    // Deduplicate quotes by normalized text so zero duplicates can ever appear
     const CURATED_QUOTES = (() => {
       const seen = new Set();
       return RAW_CURATED_QUOTES.filter((q) => {
@@ -1301,6 +1445,574 @@
     }
 
     // =========================================================================
+    // 4B. SOBRIETY & CLEAN TIME COUNTER, MILESTONES & ACHIEVEMENTS
+    // =========================================================================
+    const SOBRIETY_MODES = [
+      { id: 'seconds', label: 'Seconds' },
+      { id: 'minutes_seconds', label: 'Minutes & Seconds' },
+      { id: 'hours', label: 'Hours' },
+      { id: 'days', label: 'Days' },
+      { id: 'months_days', label: 'Months & Days' },
+      { id: 'years_months_days', label: 'Years, Months & Days' }
+    ];
+
+    const CHIP_PALETTES = {
+      silver: 'linear-gradient(135deg, #F8FAFC 0%, #CBD5E1 52%, #64748B 100%); color: #0F172A; border: 2px solid #94A3B8;',
+      red: 'linear-gradient(135deg, #F87171 0%, #DC2626 55%, #991B1B 100%); color: #FFFFFF; border: 2px solid #FCA5A5;',
+      gold: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 55%, #B45309 100%); color: #1E1B18; border: 2px solid #FEF08A;',
+      emerald: 'linear-gradient(135deg, #6EE7B7 0%, #059669 55%, #065F46 100%); color: #FFFFFF; border: 2px solid #A7F3D0;',
+      blue: 'linear-gradient(135deg, #7DD3FC 0%, #0284C7 55%, #075985 100%); color: #FFFFFF; border: 2px solid #BAE6FD;',
+      rose: 'linear-gradient(135deg, #FDA4AF 0%, #E11D48 55%, #9F1239 100%); color: #FFFFFF; border: 2px solid #FECDD3;',
+      purple: 'linear-gradient(135deg, #D8B4FE 0%, #7C3AED 55%, #4C1D95 100%); color: #FFFFFF; border: 2px solid #E9D5FF;',
+      bronze: 'linear-gradient(135deg, #FDBA74 0%, #C2410C 55%, #7C2D12 100%); color: #FFFFFF; border: 2px solid #FED7AA;'
+    };
+
+    let sobrietyTickerTimer = null;
+
+    function getSobrietyState() {
+      try {
+        const raw = localStorage.getItem(SOBRIETY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          startIso: parsed.startIso || null,
+          dateStr: parsed.dateStr || '',
+          timeStr: parsed.timeStr || '00:00',
+          modeIndex: typeof parsed.modeIndex === 'number' ? parsed.modeIndex : 3,
+          isOpen: Boolean(parsed.isOpen),
+          achievementsOpen: Boolean(parsed.achievementsOpen),
+          dismissedMilestoneIds: Array.isArray(parsed.dismissedMilestoneIds) ? parsed.dismissedMilestoneIds : []
+        };
+      } catch (e) {
+        return {
+          startIso: null,
+          dateStr: '',
+          timeStr: '00:00',
+          modeIndex: 3,
+          isOpen: false,
+          achievementsOpen: false,
+          dismissedMilestoneIds: []
+        };
+      }
+    }
+
+    function saveSobrietyState(nextState) {
+      try {
+        localStorage.setItem(SOBRIETY_STORAGE_KEY, JSON.stringify(nextState));
+      } catch (e) {}
+    }
+
+    function addMonthsClamped(baseDate, monthsToAdd) {
+      const targetYear = baseDate.getFullYear();
+      const targetMonth = baseDate.getMonth() + monthsToAdd;
+      const day = baseDate.getDate();
+      const hours = baseDate.getHours();
+      const minutes = baseDate.getMinutes();
+      const seconds = baseDate.getSeconds();
+      const ms = baseDate.getMilliseconds();
+
+      const firstOfTarget = new Date(targetYear, targetMonth, 1, hours, minutes, seconds, ms);
+      const maxDayInTarget = new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth() + 1, 0).getDate();
+      return new Date(
+        firstOfTarget.getFullYear(),
+        firstOfTarget.getMonth(),
+        Math.min(day, maxDayInTarget),
+        hours,
+        minutes,
+        seconds,
+        ms
+      );
+    }
+
+    function getCalendarElapsed(startDate, nowDate) {
+      if (nowDate <= startDate) {
+        return { totalMonths: 0, years: 0, months: 0, days: 0 };
+      }
+      let totalMonths =
+        (nowDate.getFullYear() - startDate.getFullYear()) * 12 +
+        (nowDate.getMonth() - startDate.getMonth());
+      let anchor = addMonthsClamped(startDate, totalMonths);
+      if (anchor > nowDate) {
+        totalMonths = Math.max(0, totalMonths - 1);
+        anchor = addMonthsClamped(startDate, totalMonths);
+      }
+      const remMs = Math.max(0, nowDate.getTime() - anchor.getTime());
+      const days = Math.floor(remMs / 86400000);
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      return { totalMonths, years, months, days };
+    }
+
+    function buildMilestonesList(startDate, nowDate) {
+      const cal = getCalendarElapsed(startDate, nowDate);
+      const maxYears = Math.max(3, cal.years + 1);
+
+      const milestones = [
+        {
+          id: '24h',
+          code: '24H',
+          label: '24 Hours',
+          palette: 'silver',
+          targetDate: new Date(startDate.getTime() + 24 * 3600 * 1000),
+          celebrationText: 'Twenty-four hours of willingness and clarity — the foundation of every recovery journey.'
+        },
+        {
+          id: '30d',
+          code: '30D',
+          label: '30 Days',
+          palette: 'red',
+          targetDate: new Date(startDate.getTime() + 30 * 86400 * 1000),
+          celebrationText: 'Thirty days clean and sober! One day at a time is adding up.'
+        },
+        {
+          id: '60d',
+          code: '60D',
+          label: '60 Days',
+          palette: 'gold',
+          targetDate: new Date(startDate.getTime() + 60 * 86400 * 1000),
+          celebrationText: 'Sixty days of steady recovery and new daily habits!'
+        },
+        {
+          id: '90d',
+          code: '90D',
+          label: '90 Days',
+          palette: 'emerald',
+          targetDate: new Date(startDate.getTime() + 90 * 86400 * 1000),
+          celebrationText: 'Ninety days — a major milestone of courage, fellowship, and perseverance!'
+        },
+        {
+          id: '6m',
+          code: '6M',
+          label: '6 Months',
+          palette: 'blue',
+          targetDate: addMonthsClamped(startDate, 6),
+          celebrationText: 'Half a year in recovery! Look how far steady daily steps have brought you.'
+        },
+        {
+          id: '9m',
+          code: '9M',
+          label: '9 Months',
+          palette: 'rose',
+          targetDate: addMonthsClamped(startDate, 9),
+          celebrationText: 'Nine months of growth, resilience, and living one day at a time!'
+        },
+        {
+          id: '1y',
+          code: '1YR',
+          label: '1 Year',
+          palette: 'purple',
+          targetDate: addMonthsClamped(startDate, 12),
+          celebrationText: 'One full year! 365 days of grace, honesty, and recovery.'
+        },
+        {
+          id: '18m',
+          code: '18M',
+          label: '18 Months',
+          palette: 'bronze',
+          targetDate: addMonthsClamped(startDate, 18),
+          celebrationText: 'Eighteen months strong — deepening serenity and service to others.'
+        }
+      ];
+
+      for (let yr = 2; yr <= maxYears; yr++) {
+        milestones.push({
+          id: `${yr}y`,
+          code: `${yr}YR`,
+          label: `${yr} Years`,
+          palette: yr % 2 === 0 ? 'gold' : 'purple',
+          targetDate: addMonthsClamped(startDate, yr * 12),
+          celebrationText: `${yr} years in recovery! An inspiration to everyone walking this path.`
+        });
+      }
+
+      return milestones.map((m) => ({
+        ...m,
+        unlocked: nowDate.getTime() >= m.targetDate.getTime()
+      }));
+    }
+
+    function applySobrietyPanelVisibility(isOpen) {
+      const body = document.getElementById('sobrietyTrackerBody');
+      const btn = document.getElementById('sobrietyTrackerToggleBtn');
+      const label = document.getElementById('sobrietyTrackerToggleLabel');
+      const chevron = document.getElementById('sobrietyTrackerChevron');
+      if (!body || !btn) return;
+
+      if (isOpen) {
+        body.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      } else {
+        body.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function toggleSobrietyTrackerPanel() {
+      const state = getSobrietyState();
+      state.isOpen = !state.isOpen;
+      saveSobrietyState(state);
+      applySobrietyPanelVisibility(state.isOpen);
+      if (state.isOpen) {
+        renderSobrietyTracker();
+      }
+    }
+
+    function applySobrietyAchievementsVisibility(isOpen) {
+      const body = document.getElementById('sobrietyAchievementsBody');
+      const btn = document.getElementById('sobrietyAchievementsToggleBtn');
+      const label = document.getElementById('sobrietyAchievementsToggleLabel');
+      const chevron = document.getElementById('sobrietyAchievementsChevron');
+      if (!body || !btn) return;
+
+      if (isOpen) {
+        body.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (label) label.textContent = 'Hide';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+      } else {
+        body.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (label) label.textContent = 'Show';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function toggleSobrietyAchievementsPanel() {
+      const state = getSobrietyState();
+      state.achievementsOpen = !state.achievementsOpen;
+      saveSobrietyState(state);
+      applySobrietyAchievementsVisibility(state.achievementsOpen);
+    }
+
+    function openSobrietyDateForm(ensureOpen = false) {
+      const state = getSobrietyState();
+      if (ensureOpen && !state.isOpen) {
+        state.isOpen = true;
+        saveSobrietyState(state);
+        applySobrietyPanelVisibility(true);
+      }
+
+      const form = document.getElementById('sobrietyDateForm');
+      const cancelBtn = document.getElementById('sobrietyCancelEditBtn');
+      const clearBtn = document.getElementById('sobrietyClearBtn');
+      const dateInput = document.getElementById('sobrietyDateInput');
+      const timeInput = document.getElementById('sobrietyTimeInput');
+
+      if (dateInput) {
+        dateInput.max = getTodayDateKey();
+        if (state.dateStr) dateInput.value = state.dateStr;
+      }
+      if (timeInput) {
+        timeInput.value = state.timeStr || '00:00';
+      }
+      if (form) form.classList.remove('hidden');
+      if (cancelBtn) {
+        if (state.startIso) cancelBtn.classList.remove('hidden');
+        else cancelBtn.classList.add('hidden');
+      }
+      if (clearBtn) {
+        if (state.startIso) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+    }
+
+    function cancelSobrietyDateForm() {
+      const state = getSobrietyState();
+      if (!state.startIso) return;
+      const form = document.getElementById('sobrietyDateForm');
+      if (form) form.classList.add('hidden');
+    }
+
+    function saveSobrietyDate(e) {
+      e.preventDefault();
+      const dateInput = document.getElementById('sobrietyDateInput');
+      const timeInput = document.getElementById('sobrietyTimeInput');
+      const dateStr = dateInput ? dateInput.value : '';
+      const timeStr = (timeInput && timeInput.value) ? timeInput.value : '00:00';
+
+      if (!dateStr) {
+        showToast('Please select a valid sobriety date');
+        return;
+      }
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const startDate = new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0);
+
+      if (isNaN(startDate.getTime()) || startDate.getTime() > Date.now()) {
+        showToast('Please choose a date and time in the past or today');
+        return;
+      }
+
+      const state = getSobrietyState();
+      state.startIso = startDate.toISOString();
+      state.dateStr = dateStr;
+      state.timeStr = timeStr;
+      state.isOpen = true;
+      state.dismissedMilestoneIds = [];
+      saveSobrietyState(state);
+
+      applySobrietyPanelVisibility(true);
+      const form = document.getElementById('sobrietyDateForm');
+      if (form) form.classList.add('hidden');
+      renderSobrietyTracker();
+      showToast('Clean date saved');
+    }
+
+    function promptClearSobrietyDate(btn) {
+      if (btn.dataset.confirming === '1') {
+        const state = getSobrietyState();
+        state.startIso = null;
+        state.dateStr = '';
+        state.timeStr = '00:00';
+        state.dismissedMilestoneIds = [];
+        saveSobrietyState(state);
+        btn.dataset.confirming = '';
+        btn.textContent = 'Reset Tracker';
+        renderSobrietyTracker();
+        showToast('Sobriety tracker reset');
+      } else {
+        btn.dataset.confirming = '1';
+        btn.textContent = 'Confirm Reset';
+        setTimeout(() => {
+          if (btn && btn.isConnected) {
+            btn.dataset.confirming = '';
+            btn.textContent = 'Reset Tracker';
+          }
+        }, 3000);
+      }
+    }
+
+    function cycleSobrietyBreakdown(delta) {
+      const state = getSobrietyState();
+      const total = SOBRIETY_MODES.length;
+      state.modeIndex = ((state.modeIndex + delta) % total + total) % total;
+      saveSobrietyState(state);
+      renderSobrietyTracker();
+    }
+
+    function setSobrietyBreakdownMode(idx) {
+      const state = getSobrietyState();
+      state.modeIndex = Math.max(0, Math.min(SOBRIETY_MODES.length - 1, idx));
+      saveSobrietyState(state);
+      renderSobrietyTracker();
+    }
+
+    function dismissSobrietyCelebration() {
+      const state = getSobrietyState();
+      if (!state.startIso) return;
+      const startDate = new Date(state.startIso);
+      const milestones = buildMilestonesList(startDate, new Date());
+      const unlocked = milestones.filter((m) => m.unlocked);
+      if (unlocked.length) {
+        const latest = unlocked[unlocked.length - 1];
+        if (!state.dismissedMilestoneIds.includes(latest.id)) {
+          state.dismissedMilestoneIds.push(latest.id);
+          saveSobrietyState(state);
+        }
+      }
+      const banner = document.getElementById('sobrietyCelebrationBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function formatSobrietyBreakdown(modeId, startDate, nowDate) {
+      const diffMs = Math.max(0, nowDate.getTime() - startDate.getTime());
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const totalMinutes = Math.floor(totalSeconds / 60);
+      const remSeconds = totalSeconds % 60;
+      const totalHours = Math.floor(totalSeconds / 3600);
+      const remMinutes = Math.floor((totalSeconds % 3600) / 60);
+      const totalDays = Math.floor(totalSeconds / 86400);
+      const remHours = Math.floor((totalSeconds % 86400) / 3600);
+      const cal = getCalendarElapsed(startDate, nowDate);
+
+      switch (modeId) {
+        case 'seconds':
+          return {
+            label: 'Seconds',
+            value: `${totalSeconds.toLocaleString()} ${totalSeconds === 1 ? 'Second' : 'Seconds'}`,
+            subtext: 'Every single second counts'
+          };
+        case 'minutes_seconds':
+          return {
+            label: 'Minutes & Seconds',
+            value: `${totalMinutes.toLocaleString()}m ${String(remSeconds).padStart(2, '0')}s`,
+            subtext: `${totalMinutes.toLocaleString()} total ${totalMinutes === 1 ? 'minute' : 'minutes'}`
+          };
+        case 'hours':
+          return {
+            label: 'Hours',
+            value: `${totalHours.toLocaleString()} ${totalHours === 1 ? 'Hour' : 'Hours'}`,
+            subtext: `${remMinutes} ${remMinutes === 1 ? 'minute' : 'minutes'} into the current hour`
+          };
+        case 'months_days':
+          return {
+            label: 'Months & Days',
+            value: `${cal.totalMonths.toLocaleString()} ${cal.totalMonths === 1 ? 'Month' : 'Months'}, ${cal.days} ${cal.days === 1 ? 'Day' : 'Days'}`,
+            subtext: `${totalDays.toLocaleString()} total ${totalDays === 1 ? 'day' : 'days'}`
+          };
+        case 'years_months_days':
+          return {
+            label: 'Years, Months & Days',
+            value: `${cal.years} ${cal.years === 1 ? 'Year' : 'Years'}, ${cal.months} ${cal.months === 1 ? 'Month' : 'Months'}, ${cal.days} ${cal.days === 1 ? 'Day' : 'Days'}`,
+            subtext: `${totalDays.toLocaleString()} total ${totalDays === 1 ? 'day' : 'days'}`
+          };
+        case 'days':
+        default:
+          return {
+            label: 'Days',
+            value: `${totalDays.toLocaleString()} ${totalDays === 1 ? 'Day' : 'Days'}`,
+            subtext: `${remHours} ${remHours === 1 ? 'hour' : 'hours'}, ${remMinutes} ${remMinutes === 1 ? 'minute' : 'minutes'} into today`
+          };
+      }
+    }
+
+    function renderSobrietyTracker() {
+      const state = getSobrietyState();
+      const subtitleEl = document.getElementById('sobrietyStartDateSubtitle');
+      const editBtn = document.getElementById('sobrietyEditDateBtn');
+      const form = document.getElementById('sobrietyDateForm');
+      const liveDisplay = document.getElementById('sobrietyLiveDisplay');
+
+      if (!state.startIso) {
+        if (subtitleEl) subtitleEl.textContent = 'Set your clean or sobriety date to track milestones';
+        if (editBtn) editBtn.classList.add('hidden');
+        if (liveDisplay) liveDisplay.classList.add('hidden');
+        openSobrietyDateForm(false);
+        return;
+      }
+
+      const startDate = new Date(state.startIso);
+      const nowDate = new Date();
+      const formattedStart = startDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      if (subtitleEl) subtitleEl.textContent = `Clean since ${formattedStart}`;
+      if (editBtn) editBtn.classList.remove('hidden');
+      if (liveDisplay) liveDisplay.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('sobrietyCancelEditBtn');
+      if (form && (!cancelBtn || cancelBtn.classList.contains('hidden'))) {
+        form.classList.add('hidden');
+      }
+
+      // Update breakdown readout
+      const modeObj = SOBRIETY_MODES[state.modeIndex] || SOBRIETY_MODES[3];
+      const formatted = formatSobrietyBreakdown(modeObj.id, startDate, nowDate);
+      const labelEl = document.getElementById('sobrietyBreakdownLabel');
+      const valEl = document.getElementById('sobrietyBreakdownValue');
+      const subEl = document.getElementById('sobrietyBreakdownSubtext');
+      if (labelEl) labelEl.textContent = formatted.label;
+      if (valEl) valEl.textContent = formatted.value;
+      if (subEl) subEl.textContent = formatted.subtext;
+
+      // Highlight active unit pill
+      document.querySelectorAll('[data-sobriety-mode]').forEach((pill) => {
+        const idx = Number(pill.getAttribute('data-sobriety-mode'));
+        if (idx === state.modeIndex) {
+          pill.style.backgroundColor = 'var(--accent)';
+          pill.style.color = '#FFFFFF';
+        } else {
+          pill.style.backgroundColor = 'var(--bg-card)';
+          pill.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      // Evaluate milestones & celebration banner
+      const milestones = buildMilestonesList(startDate, nowDate);
+      const unlocked = milestones.filter((m) => m.unlocked);
+      const nextMilestone = milestones.find((m) => !m.unlocked);
+
+      const banner = document.getElementById('sobrietyCelebrationBanner');
+      if (banner) {
+        if (unlocked.length > 0) {
+          const latest = unlocked[unlocked.length - 1];
+          if (!state.dismissedMilestoneIds.includes(latest.id)) {
+            const chipEl = document.getElementById('sobrietyCelebrationChip');
+            const titleEl = document.getElementById('sobrietyCelebrationTitle');
+            const msgEl = document.getElementById('sobrietyCelebrationMessage');
+            if (chipEl) {
+              chipEl.innerHTML = `<div class="recovery-chip font-bold text-xs tracking-tight" style="${CHIP_PALETTES[latest.palette] || CHIP_PALETTES.gold}">${escapeHtml(latest.code)}</div>`;
+            }
+            if (titleEl) titleEl.textContent = `Congratulations on ${latest.label}!`;
+            if (msgEl) msgEl.textContent = latest.celebrationText;
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // Render achievements grid
+      const summaryEl = document.getElementById('sobrietyBadgeSummary');
+      const nextEl = document.getElementById('sobrietyNextMilestoneLabel');
+      const gridEl = document.getElementById('sobrietyAchievementsGrid');
+
+      if (summaryEl) summaryEl.textContent = `${unlocked.length} Earned`;
+      if (nextEl) {
+        if (nextMilestone) {
+          const daysLeft = Math.max(1, Math.ceil((nextMilestone.targetDate.getTime() - nowDate.getTime()) / 86400000));
+          nextEl.textContent = `Next: ${nextMilestone.label} (${daysLeft} ${daysLeft === 1 ? 'day' : 'days'})`;
+        } else {
+          nextEl.textContent = '';
+        }
+      }
+
+      if (gridEl) {
+        gridEl.innerHTML = milestones.map((m) => {
+          const earnedDateStr = m.targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          if (m.unlocked) {
+            return `
+              <div class="rounded-xl surface-subtle p-3 flex flex-col items-center text-center space-y-2">
+                <div class="recovery-chip font-bold text-xs tracking-tight" style="${CHIP_PALETTES[m.palette] || CHIP_PALETTES.gold}">
+                  ${escapeHtml(m.code)}
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-[var(--text-primary)]">${escapeHtml(m.label)}</p>
+                  <p class="text-[10px] text-[var(--accent)] font-medium mt-0.5">${escapeHtml(earnedDateStr)}</p>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-xl surface-subtle p-3 flex flex-col items-center text-center space-y-2 opacity-65">
+              <div class="recovery-chip recovery-chip-locked font-semibold text-xs tracking-tight">
+                ${escapeHtml(m.code)}
+              </div>
+              <div>
+                <p class="text-xs font-medium text-[var(--text-secondary)]">${escapeHtml(m.label)}</p>
+                <p class="text-[10px] text-[var(--text-muted)] mt-0.5">Upcoming</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function initSobrietyTracker() {
+      const state = getSobrietyState();
+      applySobrietyPanelVisibility(state.isOpen);
+      applySobrietyAchievementsVisibility(state.achievementsOpen);
+      renderSobrietyTracker();
+
+      clearInterval(sobrietyTickerTimer);
+      sobrietyTickerTimer = setInterval(() => {
+        const cur = getSobrietyState();
+        if (cur.startIso && cur.isOpen) {
+          renderSobrietyTracker();
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
     // 5. CLEANING, PARSING & FORMATTING PIPELINE
     // =========================================================================
     function purgeLegacyCaches() {
@@ -1438,11 +2150,22 @@
       }
 
       const items = [];
+      let absiFirstNumberedIdx = -1;
+      if (cardKey === 'absi') {
+        absiFirstNumberedIdx = cleanedLines.findIndex((l) => isNumberedRefLine(l, 'absi'));
+      }
+      const absiRefStartIdx = absiFirstNumberedIdx;
+
       for (let i = 0; i < cleanedLines.length; i++) {
         let line = cleanedLines[i];
 
-        if (i === 0 && (cardKey === 'dr' || cardKey === 'jft') && line.length <= 120 && !/[.!?]$/.test(line)) {
+        if (i === 0 && (cardKey === 'dr' || cardKey === 'jft' || cardKey === 'absi') && line.length <= 120 && !/[.!?]$/.test(line)) {
           items.push({ type: 'subheading', text: line });
+          continue;
+        }
+
+        if (cardKey === 'absi' && absiRefStartIdx !== -1 && i >= absiRefStartIdx) {
+          items.push({ type: 'ref', text: line });
           continue;
         }
 
@@ -1457,8 +2180,6 @@
 
         if (isSubheadingLine(line, cardKey)) {
           items.push({ type: 'subheading', text: line });
-        } else if (isNumberedRefLine(line, cardKey)) {
-          items.push({ type: 'ref', text: line });
         } else {
           items.push({ type: 'paragraph', text: line });
         }
@@ -1469,7 +2190,7 @@
 
     function renderFormattedReadingHtml(items) {
       if (!Array.isArray(items) || items.length === 0) {
-        return `<p class="text-sm text-[var(--text-muted)] italic">Reading not available right now. Click the edit icon above to paste today's text.</p>`;
+        return `<p class="text-sm text-[var(--text-muted)] italic">Reading not available right now. Please check your connection or refresh the page.</p>`;
       }
       return items
         .map((item) => {
@@ -1532,7 +2253,7 @@
           tag === 'LI' ||
           tag === 'BLOCKQUOTE' ||
           ((tag === 'DIV' || tag === 'SPAN' || tag === 'TD' || tag === 'ARTICLE' || tag === 'SECTION') &&
-            !node.querySelector('h1, h2, h3, h4, h5, h6, p, li, blockquote, div, table'));
+            !node.querySelector('h1, h2, h3, h4, h5, h6, p, li, blockquote, div, table, td'));
 
         if (isLeafBlock) {
           const txt = node.textContent.replace(/\s+/g, ' ').trim();
@@ -1756,11 +2477,14 @@
       const filtered = [];
       let started = false;
       for (const line of lines) {
-        const c = line.replace(/[*>#\\]+/g, '').trim();
+        const c = line
+          .replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/g, '$1')
+          .replace(/[*>#\\]+/g, '')
+          .trim();
         if (!c) continue;
         if (/^(?:Final\s*URL|Published\s*(?:Date|Time)|Title|URL\s*Source|Markdown\s*Content)\s*:/i.test(c)) continue;
         if (/^Title$/i.test(c)) continue;
-        if (/^(?:Just\s+for\s+Today\s+Meditation|NA\s+World\s+Services|Narcotics\s+Anonymous|Subscribe|Email\s+Address|Daily\s+Email|Copyright|All\s+Rights\s+Reserved|Menu|Search)/i.test(c)) {
+        if (/^(?:Just\s+for\s+Today\s+Meditation|NA\s+World\s+Services|Narcotics\s+Anonymous|Subscribe|Email\s+Address|Daily\s+Email|Copyright|All\s+Rights\s+Reserved|Menu|Search|Skip\s+to\s+content|Home|Readings|Contact|About)/i.test(c)) {
           if (started && /^(?:Subscribe|Email\s+Address|Daily\s+Email|Copyright|All\s+Rights\s+Reserved)/i.test(c)) {
             break;
           }
@@ -1777,7 +2501,24 @@
       return items.length ? items : null;
     }
 
-    async function fetchWithTimeout(url, timeoutMs = 9500) {
+    function parseJftHtmlDocument(htmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, 'text/html');
+      doc.querySelectorAll('script, style, nav, header, footer, noscript, iframe, form, button, svg').forEach((n) => n.remove());
+
+      const cells = Array.from(doc.querySelectorAll('td, p, h1, h2, h3, h4, blockquote, li, article'))
+        .filter((el) => !el.querySelector('td, p, h1, h2, h3, h4, blockquote, article'))
+        .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+
+      if (cells.length) {
+        const fromCells = parseJftContent(cells.join('\n'));
+        if (fromCells) return fromCells;
+      }
+      return parseJftContent(extractTextFromHtml(htmlString));
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 10000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -1795,6 +2536,11 @@
         async () => {
           const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
           return extractTextFromHtml(html);
+        },
+        async () => {
+          const jsonStr = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`);
+          const parsed = JSON.parse(jsonStr);
+          return extractTextFromHtml(parsed.contents || '');
         },
         async () => {
           const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`);
@@ -1902,26 +2648,44 @@
     }
 
     async function fetchJftReadingFromSources() {
-      const candidates = [
-        async () => {
-          const txt = await fetchWithTimeout(`https://r.jina.ai/${JFT_SOURCE_URL}`);
-          const parsed = parseJftContent(txt);
-          if (!parsed) throw new Error('Jina JFT parse failed');
-          return parsed;
-        },
-        async () => {
-          const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(JFT_SOURCE_URL)}`);
-          const parsed = parseJftContent(extractTextFromHtml(html));
-          if (!parsed) throw new Error('AllOrigins JFT parse failed');
-          return parsed;
-        },
-        async () => {
-          const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(JFT_SOURCE_URL)}`);
-          const parsed = parseJftContent(extractTextFromHtml(html));
-          if (!parsed) throw new Error('CorsProxy JFT parse failed');
-          return parsed;
-        }
-      ];
+      const targetUrls = [JFT_FALLBACK_URL, JFT_SOURCE_URL];
+      const candidates = [];
+
+      for (const targetUrl of targetUrls) {
+        candidates.push(
+          async () => {
+            const txt = await fetchWithTimeout(`https://r.jina.ai/${targetUrl}`);
+            const parsed = parseJftContent(txt);
+            if (!parsed) throw new Error('Jina JFT parse failed');
+            return parsed;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
+            const parsed = parseJftHtmlDocument(html);
+            if (!parsed) throw new Error('AllOrigins raw JFT parse failed');
+            return parsed;
+          },
+          async () => {
+            const jsonStr = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`);
+            const data = JSON.parse(jsonStr);
+            const parsed = parseJftHtmlDocument(data.contents || '');
+            if (!parsed) throw new Error('AllOrigins JSON JFT parse failed');
+            return parsed;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(targetUrl)}`);
+            const parsed = parseJftHtmlDocument(html);
+            if (!parsed) throw new Error('CorsProxy JFT parse failed');
+            return parsed;
+          },
+          async () => {
+            const html = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
+            const parsed = parseJftHtmlDocument(html);
+            if (!parsed) throw new Error('CodeTabs JFT parse failed');
+            return parsed;
+          }
+        );
+      }
 
       return Promise.any(candidates.map((fn) => fn()));
     }
@@ -1992,7 +2756,7 @@
     }
 
     // =========================================================================
-    // 7. EDIT / PASTE MODAL & COPY CARD ACTIONS
+    // 7. SHARE & COPY CARD ACTIONS
     // =========================================================================
     function copyReadingCard(cardKey) {
       const items = currentReadings[cardKey] || [];
@@ -2004,77 +2768,30 @@
       copyTextToClipboard(`${header}\n\n${itemsToPlainText(items)}`, `${CARD_META[cardKey].title} copied`);
     }
 
-    function openEditModal(cardKey) {
-      modalEditingCardKey = cardKey;
-      const modal = document.getElementById('editModal');
-      const titleEl = document.getElementById('editModalTitle');
-      const ta = document.getElementById('editModalTextarea');
-      if (!modal || !titleEl || !ta) return;
-
-      titleEl.textContent = `Edit ${CARD_META[cardKey].title}`;
-      ta.value = itemsToPlainText(currentReadings[cardKey]);
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeEditModal() {
-      const modal = document.getElementById('editModal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      modalEditingCardKey = null;
-    }
-
-    function saveModalText() {
-      if (!modalEditingCardKey) return;
-      const ta = document.getElementById('editModalTextarea');
-      const text = ta ? ta.value.trim() : '';
-      try {
-        if (text) {
-          localStorage.setItem(`${OVERRIDE_PREFIX}${activeDateKey}_${modalEditingCardKey}`, text);
-        } else {
-          localStorage.removeItem(`${OVERRIDE_PREFIX}${activeDateKey}_${modalEditingCardKey}`);
-        }
-      } catch (e) {}
-
-      const items = normalizeTextToItems(text, modalEditingCardKey);
-      renderReadingCard(modalEditingCardKey, items);
-      syncSavedReadingIfPresent(activeDateKey, modalEditingCardKey, items);
-      closeEditModal();
-      showToast('Reading updated');
-    }
-
-    function resetModalToFetched() {
-      if (!modalEditingCardKey) return;
-      try {
-        localStorage.removeItem(`${OVERRIDE_PREFIX}${activeDateKey}_${modalEditingCardKey}`);
-      } catch (e) {}
-      const key = modalEditingCardKey;
-      closeEditModal();
-      loadAllReadingsForDate(activeDateKey, true);
-      showToast(`Reset ${CARD_META[key].title}`);
-    }
-
-    function applyBulkPasteFromModal() {
-      const ta = document.getElementById('editModalTextarea');
-      const raw = ta ? ta.value : '';
-      const parsed = parseAaHappyHourContent(raw);
-      if (!parsed) {
-        showToast('Could not detect AA sections in pasted text');
+    async function shareReadingCard(cardKey) {
+      const items = currentReadings[cardKey] || [];
+      if (!items.length) {
+        showToast('Nothing to share yet');
         return;
       }
-      ['tfh', 'dr', 'absi'].forEach((k) => {
-        if (parsed[k] && parsed[k].length) {
-          const plain = itemsToPlainText(parsed[k]);
-          try {
-            localStorage.setItem(`${OVERRIDE_PREFIX}${activeDateKey}_${k}`, plain);
-          } catch (e) {}
-          renderReadingCard(k, parsed[k]);
-          syncSavedReadingIfPresent(activeDateKey, k, parsed[k]);
+      const title = `${CARD_META[cardKey].title} — ${formatDateKeyLong(activeDateKey)}`;
+      const shareText = `${title}\n\n${itemsToPlainText(items)}\n\nRead more at Daily Recovery Readings`;
+      const shareUrl = window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title,
+            text: shareText,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
         }
-      });
-      closeEditModal();
-      showToast('Split & saved AA readings');
+      }
+
+      copyTextToClipboard(`${shareText}\n${shareUrl}`, `${CARD_META[cardKey].title} ready to share (copied)`);
     }
 
     // =========================================================================
@@ -2151,18 +2868,6 @@
         updateSaveButtonState(cardKey);
         renderSavedReadingsArchive();
         showToast(`Saved ${CARD_META[cardKey].title}`);
-      }
-    }
-
-    function syncSavedReadingIfPresent(dateKey, cardKey, items) {
-      const list = getSavedReadingsList();
-      const id = `${dateKey}_${cardKey}`;
-      const idx = list.findIndex((entry) => entry.id === id);
-      if (idx !== -1) {
-        list[idx].items = items;
-        list[idx].plainText = itemsToPlainText(items);
-        setSavedReadingsList(list);
-        renderSavedReadingsArchive();
       }
     }
 
@@ -2433,7 +3138,6 @@
     }
 
     function clearCurrentJournalNote() {
-      // Only clear the input textarea; never erase saved reflections in localStorage
       const ta = document.getElementById('journalTextarea');
       if (ta) {
         ta.value = '';
@@ -2446,7 +3150,6 @@
     // 9B. SPEC-COMPLIANT DOCX (OOXML) GENERATOR FOR SAVED REFLECTIONS
     // =========================================================================
     function sanitizeXmlText(str) {
-      // Strip illegal XML 1.0 control characters and normalize line endings
       return String(str || '')
         .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
         .replace(/\r\n/g, '\n')
@@ -3091,6 +3794,7 @@
       purgeLegacyCaches();
       updateTodayHeader();
       pickRandomQuote();
+      initSobrietyTracker();
       renderSavedQuotesArchive();
       loadAllReadingsForDate(activeDateKey, false);
       renderSavedReadingsArchive();
