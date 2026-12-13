@@ -417,7 +417,7 @@
 
   <!-- Top Utility Toolbar -->
   <header class="no-print sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--accent)] shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -425,11 +425,115 @@
           </svg>
         </div>
         <div>
-          <span class="block font-semibold tracking-tight text-sm sm:text-base text-[var(--text-primary)] leading-tight">Daily Recovery Readings</span>
+          <span id="topBrandTitle" class="block font-semibold tracking-tight text-sm sm:text-base leading-tight transition-colors duration-200" style="color: var(--accent);">Daily Recovery Readings</span>
         </div>
       </div>
 
       <div class="flex items-center flex-wrap gap-2">
+        <!-- Compact Listen & Meditate Controls in Top Toolbar -->
+        <div id="listenMeditateToolbarGroup" class="relative inline-flex items-center gap-1 rounded-xl p-1 surface-subtle" role="group" aria-label="Listen and Meditate">
+          <button
+            type="button"
+            id="playAllReadingsBtn"
+            onclick="togglePlayAllReadings()"
+            title="Listen to all 4 daily readings"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+            style="background-color: var(--accent); color: #FFFFFF;"
+          >
+            <svg id="playAllReadingsIcon" class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+            <span id="playAllReadingsLabel">Listen All</span>
+          </button>
+
+          <button
+            type="button"
+            id="stopAudioBtn"
+            onclick="stopAllAudioAndMeditation(true)"
+            title="Stop audio or meditation"
+            class="hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <rect x="5" y="5" width="10" height="10" rx="1.5" />
+            </svg>
+            <span class="hidden md:inline">Stop</span>
+          </button>
+
+          <button
+            type="button"
+            id="listenSettingsToggleBtn"
+            aria-expanded="false"
+            aria-controls="listenSettingsBody"
+            onclick="toggleListenSettingsPanel()"
+            title="Voice, pace & quiet meditation timer"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span id="listenSettingsToggleLabel" class="hidden sm:inline">Meditate</span>
+            <svg id="listenSettingsChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Popover for Voice, Pace & Quiet Meditation Timer -->
+          <div id="listenSettingsBody" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-full sm:mt-2 sm:w-96 z-40 surface-card rounded-2xl p-4 shadow-xl space-y-3.5 text-left">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
+              <div>
+                <h3 class="font-serif-reading text-sm font-semibold text-[var(--text-primary)]">Listen &amp; Meditate</h3>
+                <p class="text-[11px] text-[var(--text-muted)]">Spoken readings &amp; quiet singing-bowl timer</p>
+              </div>
+              <button type="button" onclick="toggleListenSettingsPanel()" aria-label="Close Listen & Meditate menu" class="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="ttsVoiceSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Narrator Voice</label>
+                <select id="ttsVoiceSelect" onchange="setPreferredTtsVoice(this.value)" class="w-full rounded-xl surface-subtle px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+                  <option value="">System Default Natural Voice</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Reading Pace</label>
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl p-1 surface-subtle" role="group" aria-label="Reading pace">
+                  <button type="button" onclick="setTtsRate(0.84)" data-tts-rate="0.84" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Calm (0.85x)</button>
+                  <button type="button" onclick="setTtsRate(0.95)" data-tts-rate="0.95" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Natural (0.95x)</button>
+                  <button type="button" onclick="setTtsRate(1.06)" data-tts-rate="1.06" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Steady (1.05x)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl surface-subtle p-3 space-y-2.5">
+              <div>
+                <p class="text-xs font-semibold text-[var(--text-primary)]">Quiet Meditation Timer &amp; Singing Bowl</p>
+                <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Sit in stillness with a gentle chime at the end.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="startSilentMeditationTimer(2)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+                  2 Min Quiet
+                </button>
+                <button type="button" onclick="startSilentMeditationTimer(5)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+                  5 Min Quiet
+                </button>
+                <button type="button" onclick="playSingingBowlChime()" title="Preview singing-bowl chime" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer">
+                  Chime
+                </button>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+              <input type="checkbox" id="autoMeditateAfterAllCheckbox" onchange="setAutoMeditateAfterAll(this.checked)" class="mt-0.5 rounded border-[var(--border-color)] text-[var(--accent)] focus:ring-[var(--accent)]" />
+              <span>Automatically begin a 2-minute silent meditation after "Listen All" finishes</span>
+            </label>
+          </div>
+        </div>
+
         <!-- Theme Switcher -->
         <div class="inline-flex rounded-xl p-1 surface-subtle" role="group" aria-label="Color theme">
           <button type="button" onclick="setTheme('light')" data-theme-option="light" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Light</button>
@@ -450,6 +554,25 @@
           </svg>
           <span class="hidden sm:inline">Print</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Active Playback / Meditation Timer Status Strip (Appears Only While Playing or Meditating) -->
+    <div id="audioActiveBanner" class="hidden border-t border-[var(--border-color)] bg-[var(--bg-subtle)]/90">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0"></span>
+          <span id="audioActiveStatusText" class="text-xs font-medium text-[var(--text-primary)] truncate">Reading Twenty-Four Hours a Day...</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="meditationCountdownBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-[var(--accent-soft)] text-[var(--accent)]">02:00</span>
+          <button type="button" id="pauseResumeAudioBtn" onclick="togglePauseResumeAudio()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer">
+            Pause
+          </button>
+          <button type="button" onclick="stopAllAudioAndMeditation(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 cursor-pointer">
+            Stop
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -678,125 +801,6 @@
 
     <!-- 1x4 Single-Column Vertical Stack of Daily Reading Cards + Card 5 Summary -->
     <section aria-label="Daily Recovery Readings" class="grid grid-cols-1 max-w-3xl mx-auto w-full gap-6">
-
-      <!-- Listen & Meditate Audio Bar (Zero-Token Local Speech & Singing-Bowl Timer) -->
-      <div id="listenMeditateCard" class="no-print surface-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div id="audioStatusIconWrap" class="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-tight">Listen &amp; Meditate</h2>
-              <p id="audioNowPlayingSubtitle" class="text-[11px] text-[var(--text-muted)]">Hands-free spoken readings &amp; quiet meditation timer</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="playAllReadingsBtn"
-              onclick="togglePlayAllReadings()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer shadow-2xs"
-              style="background-color: var(--accent); color: #FFFFFF;"
-            >
-              <svg id="playAllReadingsIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-              </svg>
-              <span id="playAllReadingsLabel">Listen to All 4</span>
-            </button>
-
-            <button
-              type="button"
-              id="stopAudioBtn"
-              onclick="stopAllAudioAndMeditation(true)"
-              class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium surface-subtle text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                <rect x="5" y="5" width="10" height="10" rx="1.5" />
-              </svg>
-              <span>Stop</span>
-            </button>
-
-            <button
-              type="button"
-              id="listenSettingsToggleBtn"
-              aria-expanded="false"
-              aria-controls="listenSettingsBody"
-              onclick="toggleListenSettingsPanel()"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
-              <span id="listenSettingsToggleLabel">Voice &amp; Timer</span>
-              <svg id="listenSettingsChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Active Playback / Meditation Timer Status Strip -->
-        <div id="audioActiveBanner" class="hidden rounded-xl surface-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 border border-[var(--border-color)]">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0"></span>
-            <span id="audioActiveStatusText" class="text-xs font-medium text-[var(--text-primary)] truncate">Reading Twenty-Four Hours a Day...</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="meditationCountdownBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-[var(--accent-soft)] text-[var(--accent)]">02:00</span>
-            <button type="button" id="pauseResumeAudioBtn" onclick="togglePauseResumeAudio()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer">
-              Pause
-            </button>
-            <button type="button" onclick="stopAllAudioAndMeditation(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 cursor-pointer">
-              Stop
-            </button>
-          </div>
-        </div>
-
-        <!-- Collapsible Voice, Pace & Quiet Meditation Timer Controls (Collapsed by Default) -->
-        <div id="listenSettingsBody" class="hidden pt-3.5 border-t border-[var(--border-color)] space-y-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ttsVoiceSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Narrator Voice</label>
-              <select id="ttsVoiceSelect" onchange="setPreferredTtsVoice(this.value)" class="w-full rounded-xl surface-subtle px-3 py-2 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
-                <option value="">System Default Natural Voice</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Reading Pace</label>
-              <div class="grid grid-cols-3 gap-1.5 rounded-xl p-1 surface-subtle" role="group" aria-label="Reading pace">
-                <button type="button" onclick="setTtsRate(0.84)" data-tts-rate="0.84" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Calm (0.85x)</button>
-                <button type="button" onclick="setTtsRate(0.95)" data-tts-rate="0.95" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Natural (0.95x)</button>
-                <button type="button" onclick="setTtsRate(1.06)" data-tts-rate="1.06" class="py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Steady (1.05x)</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="rounded-xl surface-subtle p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-semibold text-[var(--text-primary)]">Quiet Meditation Timer &amp; Singing Bowl</p>
-              <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Sit in stillness with a gentle chime at the end, or auto-start after Listen to All 4.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" onclick="startSilentMeditationTimer(2)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
-                2 Min Quiet
-              </button>
-              <button type="button" onclick="startSilentMeditationTimer(5)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
-                5 Min Quiet
-              </button>
-              <button type="button" onclick="playSingingBowlChime()" title="Preview singing-bowl chime" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer">
-                Chime
-              </button>
-            </div>
-          </div>
-
-          <label class="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
-            <input type="checkbox" id="autoMeditateAfterAllCheckbox" onchange="setAutoMeditateAfterAll(this.checked)" class="rounded border-[var(--border-color)] text-[var(--accent)] focus:ring-[var(--accent)]" />
-            <span>Automatically begin a 2-minute silent meditation after "Listen to All 4" finishes</span>
-          </label>
-        </div>
-      </div>
 
       <!-- Card 1: Twenty-Four Hours a Day -->
       <article class="surface-card rounded-2xl p-6 sm:p-8">
@@ -1545,7 +1549,7 @@
     const OVERRIDE_PREFIX = 'recovery_readings_override_v40_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
-    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v9_';
+    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v12_';
     const SHARED_SUMMARY_BUCKET = '9xK4mP7vQ2nL8wR5tY3zB6';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const SOBRIETY_STORAGE_KEY = 'recovery_sobriety_tracker_v1';
@@ -1582,6 +1586,7 @@
 
     let activeJournalDateKey = activeDateKey;
     let activeJournalMode = 'freeform';
+    let savedNotesSelectedFilter = null;
     let expandedSavedNoteDates = new Set();
     let inFlightSummaryPromises = new Map();
 
@@ -3087,7 +3092,7 @@
 
     async function fetchSharedDailySummary(dateKey) {
       try {
-        const resp = await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v9_${dateKey}`);
+        const resp = await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v12_${dateKey}`);
         if (resp.ok) {
           const data = await resp.json();
           if (data && Array.isArray(data.items) && data.items.length >= 10) {
@@ -3100,7 +3105,7 @@
 
     async function publishSharedDailySummary(dateKey, items) {
       try {
-        await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v9_${dateKey}`, {
+        await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v12_${dateKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dateKey, items })
@@ -3126,50 +3131,154 @@
     }
 
     function buildDeterministicFallbackSummary(readings) {
-      const synthesizeReflection = (items, lensPrompt, fallbackQuestion) => {
-        const paras = (items || []).filter((i) => i.type === 'paragraph').map((i) => i.text.trim()).filter(Boolean);
-        if (!paras.length) {
-          return `${lensPrompt} ${fallbackQuestion}`;
-        }
-        // Extract the first and final substantive sentences to capture both the opening premise and closing takeaway
+      const cleanParagraphs = (items) => (items || [])
+        .filter((i) => i && i.type === 'paragraph' && i.text && !/could not be reached right now/i.test(i.text))
+        .map((i) => String(i.text).replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+
+      const extractCleanSentences = (paras) => {
         const joined = paras.join(' ');
-        const sentences = joined
+        return joined
           .split(/(?<=[.!?])\s+/)
-          .map((s) => s.trim())
-          .filter((s) => s.length > 25 && !s.endsWith('?'));
-
-        const opening = sentences[0] || paras[0];
-        const closing = sentences.length > 2 ? sentences[sentences.length - 1] : '';
-        const coreInsight = closing && closing !== opening
-          ? `${opening} Ultimately, it reminds us that ${closing.charAt(0).toLowerCase()}${closing.slice(1)}`
-          : opening;
-
-        const trimmed = coreInsight.length > 320
-          ? coreInsight.slice(0, 317).replace(/\s+\S*$/, '') + '...'
-          : coreInsight;
-
-        return ensureEndsWithQuestion(trimmed, fallbackQuestion);
+          .map((s) => s.replace(/\s+/g, ' ').trim())
+          .filter((s) => {
+            if (s.length < 30 || s.length > 235) return false;
+            if (s.endsWith('?')) return false;
+            if (/^["“'—–-]/.test(s)) return false;
+            if (/\b(?:p\.|pp\.|page\s+\d+|chapter\s+\d+)\b/i.test(s)) return false;
+            return true;
+          });
       };
 
-      const tfhSummary = synthesizeReflection(
+      const ensureSentenceCap = (s) => {
+        if (!s) return '';
+        const trimmed = s.trim();
+        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      };
+
+      const polishStandaloneSentence = (s) => {
+        if (!s) return '';
+        let out = ensureSentenceCap(s).replace(/[,;:\s]+$/, '');
+        if (!/[.!?]$/.test(out)) out += '.';
+        return out;
+      };
+
+      // Detect dominant spiritual themes in a reading to give tailored, deeper commentary
+      const detectThemeReflection = (paras) => {
+        const blob = paras.join(' ').toLowerCase();
+        if (/\b(fear|afraid|anxious|worry|courage|trust|faith)\b/.test(blob)) {
+          return 'Beneath surface anxiety, this passage points us toward trust—reminding us that fear loses its grip the moment we stop trying to control outcomes and place our confidence in a Power greater than ourselves.';
+        }
+        if (/\b(resentment|anger|forgive|forgiveness|love|compassion|patience|tolerance)\b/.test(blob)) {
+          return 'Rather than keeping score or clinging to old hurts, we are called into a larger spirit of patience and goodwill, recognizing that serenity is restored when we choose understanding over pride.';
+        }
+        if (/\b(humility|pride|ego|self-will|surrender|willingness|accept|acceptance)\b/.test(blob)) {
+          return 'True strength in recovery rarely looks like forcing our own way; instead, it grows quietly as self-will yields to willingness, honesty, and the grace of living on life’s terms.';
+        }
+        if (/\b(pray|prayer|meditat|god|higher power|spirit|spiritual|guidance|quiet)\b/.test(blob)) {
+          return 'By stepping out of the rush of daily demands into conscious contact and stillness, we create space to hear deeper guidance and align our actions with spiritual principles.';
+        }
+        if (/\b(service|help|others|fellowship|give|share|alone|together)\b/.test(blob)) {
+          return 'Recovery deepens when it moves outward—showing us that carrying the message and showing up for another person frees us from self-absorption and anchors our own sobriety.';
+        }
+        if (/\b(gratitude|grateful|thank|joy|peace|serenity|present|today)\b/.test(blob)) {
+          return 'When we anchor our attention in gratitude for what is right in front of us, even ordinary moments become steady ground for peace and spiritual renewal.';
+        }
+        return 'Looked at more closely, this reading challenges us to move past surface habits and practice steady honesty, willingness, and spiritual presence in the small choices of ordinary life.';
+      };
+
+      const synthesizeDeepReflection = (items, openingFrame, practicalBridge, fallbackBody, closingQuestion) => {
+        const paras = cleanParagraphs(items);
+        if (!paras.length) {
+          return `${fallbackBody} ${closingQuestion}`;
+        }
+
+        const sentences = extractCleanSentences(paras);
+        const firstCore = sentences[0] || '';
+        const midCore = sentences.length >= 3 ? sentences[Math.floor(sentences.length / 2)] : '';
+        const endCore = sentences.length >= 2 ? sentences[sentences.length - 1] : '';
+
+        const chosenInsights = [];
+        for (const candidate of [firstCore, midCore, endCore]) {
+          if (candidate && !chosenInsights.includes(candidate)) {
+            chosenInsights.push(candidate);
+          }
+          if (chosenInsights.length >= 2) break;
+        }
+
+        const themeDepth = detectThemeReflection(paras);
+        const parts = [openingFrame];
+        chosenInsights.forEach((s) => parts.push(polishStandaloneSentence(s)));
+        parts.push(themeDepth);
+        parts.push(practicalBridge);
+        parts.push(closingQuestion);
+
+        return parts.join(' ');
+      };
+
+      const tfhParas = cleanParagraphs(readings.tfh);
+      const drParas = cleanParagraphs(readings.dr);
+      const absiParas = cleanParagraphs(readings.absi);
+      const jftParas = cleanParagraphs(readings.jft);
+
+      const tfhSummary = synthesizeDeepReflection(
         readings.tfh,
-        'Today’s meditation gently invites us to pause, quiet the noise of self-will, and align our inner posture with grace.',
-        'Where might stillness and a quiet prayer for guidance transform how you meet a familiar challenge today?'
+        'Today’s meditation invites us to begin the day by stepping out of self-centered momentum and examining our inner posture.',
+        'Carried into the hours ahead, this quiet morning alignment helps us respond with grace rather than reacting out of old impulse.',
+        'Today’s meditation invites us to step out of self-centered momentum, quiet the clamor of self-will, and align our intentions with steady spiritual guidance before the day unfolds.',
+        'Where in your life right now might slowing down for honest prayer and quiet listening bring clarity to a decision or tension you are carrying?'
       );
-      const drSummary = synthesizeReflection(
+
+      const drSummary = synthesizeDeepReflection(
         readings.dr,
-        'Today’s reflection illuminates how courageous self-honesty softens resistance and opens the doorway to enduring peace.',
-        'What quiet truth in today’s reflection is inviting your deeper acceptance right now?'
+        'Today’s reflection explores how everyday recovery principles reshape the way we meet discomfort, change, and personal responsibility.',
+        'In practice, this asks us to notice where we are still resisting reality and to choose open-handed honesty instead.',
+        'Today’s reflection illuminates how courageous self-honesty softens inner resistance, turning difficult moments into doorways for emotional maturity and lasting serenity.',
+        'What truth in today’s reflection is gently inviting you to let go of an old defense and meet yourself—or someone else—with deeper honesty?'
       );
-      const absiSummary = synthesizeReflection(
+
+      const absiSummary = synthesizeDeepReflection(
         readings.absi,
-        'Bill’s words remind us that true spiritual awakening so often begins at the exact boundary where pride and certainty yield to humility.',
-        'How might practicing a gentler, more open-hearted humility reshape a relationship or situation weighing on you today?'
+        'In today’s passage, Bill reflects candidly on the inner turning points where pride and self-reliance give way to real spiritual growth.',
+        'What makes this wisdom enduring is its realism: we do not have to be flawless to grow, only willing to stay teachable.',
+        'Bill’s words remind us that spiritual awakening rarely arrives through perfection; it takes root at the exact boundary where pride yields to humility and we remain willing to learn.',
+        'How might practicing a gentler, more teachable humility today shift the way you carry a burden you have been trying to solve alone?'
       );
-      const jftSummary = synthesizeReflection(
+
+      const jftSummary = synthesizeDeepReflection(
         readings.jft,
-        'Today’s reading distills timeless spiritual wisdom into the quiet, unhurried grace of the next twenty-four hours.',
-        'What is one intentional, compassionate step you can take just for today to embody this truth?'
+        'Today’s reading translates deep spiritual truth into grounded, twenty-four-hour living that we can actually walk out today.',
+        'By narrowing our focus from lifetime guarantees to faithful action right where our feet stand, overwhelming fears lose their power.',
+        'Today’s reading brings spiritual principles down to earth, reminding us that lasting freedom is built one honest, unhurried twenty-four-hour stretch at a time.',
+        'What is one concrete, compassionate choice you can make just for today to turn this principle into lived action?'
+      );
+
+      const pickReadableTheme = (paras, idxPref = 0) => {
+        const sents = extractCleanSentences(paras);
+        const filtered = sents.filter((s) => s.length >= 38 && s.length <= 165);
+        const pick = filtered[idxPref] || filtered[0] || sents[0] || '';
+        return polishStandaloneSentence(pick);
+      };
+
+      const t1 = pickReadableTheme(tfhParas, 0);
+      const t2 = pickReadableTheme(drParas, 0);
+      const t3 = pickReadableTheme(absiParas, 0);
+      const t4 = pickReadableTheme(jftParas, 0);
+
+      const threadParts = [
+        'Taken together, today’s four readings trace a complete arc from inner stillness to lived spiritual action.'
+      ];
+      if (t1 && t2) {
+        threadParts.push(`${t1} Building on that foundation, ${t2.charAt(0).toLowerCase() + t2.slice(1)}`);
+      }
+      if (t3 && t4) {
+        threadParts.push(`At the same time, ${t3.charAt(0).toLowerCase() + t3.slice(1)} Finally, ${t4.charAt(0).toLowerCase() + t4.slice(1)}`);
+      }
+      threadParts.push(
+        'Across all four traditions, the deeper invitation is unmistakable: true peace in recovery is never found by controlling the world around us, but by surrendering ego, practicing honest self-awareness, and taking the next right step in humility.'
+      );
+      threadParts.push(
+        'As you step into the rest of your day, where can you weave this shared spirit of surrender, honesty, and purposeful action into the moment right in front of you?'
       );
 
       return [
@@ -3182,14 +3291,17 @@
         { type: 'subheading', text: 'Just for Today' },
         { type: 'paragraph', text: jftSummary },
         { type: 'subheading', text: 'Today’s Unifying Thread' },
-        {
-          type: 'paragraph',
-          text: 'Woven together, today’s four readings trace a luminous inward arc—guiding us from honest self-examination, through the quiet liberation of humility and surrender, into steady, wholehearted presence right where our feet stand today. Rather than demanding that we untangle an entire lifetime at once, these reflections invite us to inhabit this single day with clarity, tenderness, and purpose. How will you weave these four insights into the spirit with which you walk through today?'
-        }
+        { type: 'paragraph', text: threadParts.join(' ') }
       ];
     }
 
     async function generateSummaryViaGemini(dateKey, readings) {
+      const apiKey = '';
+      // When deployed externally without an injected API key, immediately use the built-in synthesizer
+      if (!apiKey || !String(apiKey).trim()) {
+        return null;
+      }
+
       const formatReadingForPrompt = (label, items) => {
         const text = (items || []).map((i) => i.text).join('\n').trim();
         return `### ${label}\n${text || 'Unavailable'}`;
@@ -3208,14 +3320,13 @@
       }
 
       const systemPrompt = [
-        'You are an eloquent, contemplative Twelve-Step recovery writer crafting a shared daily reflection summary.',
-        'Write with lyrical grace, clarity, warmth, and emotional resonance—evoking the timeless literary beauty of classic recovery literature without ever sounding preachy or cliché.',
-        'For each of the 4 daily readings, write 2-3 eloquent, thought-provoking sentences that illuminate the deeper spiritual insight and human tension of that specific reading (never a dry plot recap), and MUST end with one poignant, thought-provoking question addressed directly to the reader ("you").',
-        'For "unifyingThread", write 3-4 deeply eloquent, reflective sentences that seamlessly weave the specific themes of all 4 readings into one cohesive, resonant takeaway without forcing a rigid checklist of the entire program, and MUST end with one poignant, thought-provoking question addressed directly to the reader as its very final sentence.'
+        'You are a thoughtful, articulate Twelve-Step recovery writer crafting a shared daily reflection summary with genuine spiritual and emotional depth.',
+        'Write with natural elegance, warmth, and effortless readability—clear, flowing sentences that feel grounded and human, never dense, overly ornate, or preachy.',
+        'For each of the 4 daily readings, write 4-5 rich, insightful sentences that unpack the core message of that reading, explore its deeper spiritual meaning and practical application in recovery, and end with one thought-provoking question addressed directly to the reader ("you").',
+        'For "unifyingThread", write 5-6 deeply resonant, cohesive sentences weaving the specific themes of all 4 readings together into a meaningful whole, exploring how they build upon one another, and ending with one reflective question addressed directly to the reader as its final sentence.'
       ].join(' ');
 
       const userPrompt = `Date: ${formatDateKeyLong(dateKey)}\n\n${combinedSource}`;
-      const apiKey = '';
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       const payload = {
@@ -3239,7 +3350,7 @@
         }
       };
 
-      const delays = [1000, 2000, 4000];
+      const delays = [1000, 2000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
           const resp = await fetch(apiUrl, {
@@ -3283,13 +3394,20 @@
       return null;
     }
 
+    function isValidGeneratedSummary(items) {
+      if (!Array.isArray(items) || items.length < 10) return false;
+      const joined = items.map((i) => i.text || '').join(' ');
+      if (/could not be reached right now/i.test(joined)) return false;
+      return true;
+    }
+
     function generateOrLoadDailySummary(dateKey) {
       const localKey = SUMMARY_CACHE_PREFIX + dateKey;
       try {
         const raw = localStorage.getItem(localKey);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length >= 10) {
+          if (isValidGeneratedSummary(parsed)) {
             currentReadings.summary = parsed;
             renderReadingItems(CARD_META.summary.bodyId, parsed);
             updateSaveReadingButtonState('summary');
@@ -3303,23 +3421,31 @@
       const task = (async () => {
         // 1. Check shared daily store first so every visitor gets the exact same summary
         let finalItems = await fetchSharedDailySummary(dateKey);
+        if (!isValidGeneratedSummary(finalItems)) {
+          finalItems = null;
+        }
 
-        // 2. If not yet published for today, generate deterministically via Gemini API (with deterministic fallback)
+        // 2. If not yet published for today, generate via Gemini (when key is present) or deterministic text synthesis
         if (!finalItems) {
           const aiItems = await generateSummaryViaGemini(dateKey, currentReadings);
-          finalItems = aiItems || buildDeterministicFallbackSummary(currentReadings);
+          finalItems = isValidGeneratedSummary(aiItems)
+            ? aiItems
+            : buildDeterministicFallbackSummary(currentReadings);
+
           // Re-check shared store right before publishing in case another visitor just published first
           const raceShared = await fetchSharedDailySummary(dateKey);
-          if (raceShared) {
+          if (isValidGeneratedSummary(raceShared)) {
             finalItems = raceShared;
-          } else {
+          } else if (isValidGeneratedSummary(finalItems)) {
             publishSharedDailySummary(dateKey, finalItems);
           }
         }
 
         currentReadings.summary = finalItems;
         try {
-          localStorage.setItem(localKey, JSON.stringify(finalItems));
+          if (isValidGeneratedSummary(finalItems)) {
+            localStorage.setItem(localKey, JSON.stringify(finalItems));
+          }
         } catch (e) {}
         renderReadingItems(CARD_META.summary.bodyId, finalItems);
         updateSaveReadingButtonState('summary');
@@ -3590,17 +3716,29 @@
 
     function saveCurrentJournalNote(showFeedback = true) {
       const entries = getAllJournalEntries();
-      const freeText = (document.getElementById('journalTextarea')?.value || '').trim();
-      const step10Obj = {};
-      let hasStep10 = false;
+      const existing = entries[activeJournalDateKey] || {
+        dateKey: activeJournalDateKey,
+        freeform: '',
+        step10: {}
+      };
 
-      STEP10_FIELDS.forEach((f) => {
-        const val = (document.getElementById(f.id)?.value || '').trim();
-        if (val) {
-          step10Obj[f.key] = val;
-          hasStep10 = true;
-        }
-      });
+      let freeText = existing.freeform || '';
+      let step10Obj = existing.step10 && typeof existing.step10 === 'object' ? Object.assign({}, existing.step10) : {};
+
+      if (activeJournalMode === 'step10') {
+        const nextStep10 = {};
+        STEP10_FIELDS.forEach((f) => {
+          const val = (document.getElementById(f.id)?.value || '').trim();
+          if (val) {
+            nextStep10[f.key] = val;
+          }
+        });
+        step10Obj = nextStep10;
+      } else {
+        freeText = (document.getElementById('journalTextarea')?.value || '').trim();
+      }
+
+      const hasStep10 = Object.keys(step10Obj).length > 0;
 
       if (!freeText && !hasStep10) {
         delete entries[activeJournalDateKey];
@@ -3614,11 +3752,15 @@
       }
 
       setAllJournalEntries(entries);
-      renderSavedNotesArchive();
+      if (activeJournalDateKey === activeDateKey) {
+        savedNotesSelectedFilter = activeDateKey;
+      }
+      renderSavedNotesArchive(savedNotesSelectedFilter);
 
       if (showFeedback) {
         const status = document.getElementById('noteSaveStatus');
         if (status) {
+          status.textContent = activeJournalMode === 'step10' ? '10th Step Saved' : 'Reflection Saved';
           status.classList.remove('opacity-0');
           status.classList.add('opacity-100');
           setTimeout(() => {
@@ -3626,14 +3768,14 @@
             status.classList.add('opacity-0');
           }, 1800);
         }
-        showToast('Note saved');
+        showToast(activeJournalMode === 'step10' ? '10th Step inventory saved' : 'Freeform reflection saved');
       }
     }
 
     function formatEntryPlainText(entry) {
       const parts = [];
       if (entry.freeform) {
-        parts.push(entry.freeform);
+        parts.push('--- Freeform Reflection ---\n' + entry.freeform);
       }
       if (entry.step10) {
         const s10Lines = STEP10_FIELDS
@@ -3653,18 +3795,39 @@
         showToast('Nothing to copy yet');
         return;
       }
-      copyTextToClipboard(`${formatDateKeyLong(activeJournalDateKey)}\n\n${formatEntryPlainText(entry)}`, 'Note copied');
+
+      if (activeJournalMode === 'step10') {
+        const s10Lines = STEP10_FIELDS
+          .filter((f) => entry.step10 && entry.step10[f.key])
+          .map((f) => `${f.label}\n${entry.step10[f.key]}`);
+        if (!s10Lines.length) {
+          showToast('No 10th Step inventory entries to copy yet');
+          return;
+        }
+        copyTextToClipboard(`${formatDateKeyLong(activeJournalDateKey)} — 10th Step Inventory\n\n${s10Lines.join('\n\n')}`, '10th Step inventory copied');
+      } else {
+        if (!entry.freeform) {
+          showToast('No freeform reflection to copy yet');
+          return;
+        }
+        copyTextToClipboard(`${formatDateKeyLong(activeJournalDateKey)} — Reflection\n\n${entry.freeform}`, 'Reflection copied');
+      }
     }
 
     function clearCurrentJournalNote() {
-      const ta = document.getElementById('journalTextarea');
-      if (ta) ta.value = '';
-      STEP10_FIELDS.forEach((f) => {
-        const el = document.getElementById(f.id);
-        if (el) el.value = '';
-      });
-      saveCurrentJournalNote(false);
-      showToast('Note cleared');
+      if (activeJournalMode === 'step10') {
+        STEP10_FIELDS.forEach((f) => {
+          const el = document.getElementById(f.id);
+          if (el) el.value = '';
+        });
+        saveCurrentJournalNote(false);
+        showToast('10th Step inventory cleared');
+      } else {
+        const ta = document.getElementById('journalTextarea');
+        if (ta) ta.value = '';
+        saveCurrentJournalNote(false);
+        showToast('Freeform reflection cleared');
+      }
     }
 
     function toggleSavedNotesPanel() {
@@ -3681,7 +3844,8 @@
     }
 
     function jumpToSavedNoteDate(dateKey) {
-      renderSavedNotesArchive(dateKey);
+      savedNotesSelectedFilter = dateKey || activeDateKey;
+      renderSavedNotesArchive(savedNotesSelectedFilter);
     }
 
     function renderSavedNotesArchive(filterDate = null) {
@@ -3691,33 +3855,77 @@
       if (badge) badge.textContent = String(keys.length);
 
       const jumpSel = document.getElementById('savedNotesDateJump');
-      const selectedDate = filterDate !== null ? filterDate : (jumpSel ? jumpSel.value : 'all');
+      if (filterDate !== null) {
+        savedNotesSelectedFilter = filterDate;
+      } else if (savedNotesSelectedFilter === null) {
+        savedNotesSelectedFilter = activeDateKey;
+      }
+
+      const otherDates = keys.filter((k) => k !== activeDateKey);
       if (jumpSel) {
-        jumpSel.innerHTML = `<option value="all">All Saved Dates</option>` +
-          keys.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(formatDateKeyLong(k))}</option>`).join('');
-        jumpSel.value = keys.includes(selectedDate) ? selectedDate : 'all';
+        jumpSel.innerHTML =
+          `<option value="${escapeHtml(activeDateKey)}">Today (${escapeHtml(formatDateKeyLong(activeDateKey))})</option>` +
+          `<option value="all">All Saved Dates (${keys.length})</option>` +
+          otherDates.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(formatDateKeyLong(k))}</option>`).join('');
+
+        const validValues = new Set([activeDateKey, 'all', ...otherDates]);
+        jumpSel.value = validValues.has(savedNotesSelectedFilter) ? savedNotesSelectedFilter : activeDateKey;
       }
 
       const list = document.getElementById('savedNotesList');
       if (!list) return;
-      const displayKeys = jumpSel && jumpSel.value !== 'all' ? [jumpSel.value] : keys;
+      const activeFilter = jumpSel ? jumpSel.value : activeDateKey;
+      const displayKeys = activeFilter === 'all' ? keys : (entries[activeFilter] ? [activeFilter] : []);
 
       if (!displayKeys.length) {
-        list.innerHTML = `<p class="text-xs text-[var(--text-muted)] italic">No saved reflections yet.</p>`;
+        list.innerHTML = activeFilter === activeDateKey
+          ? `<p class="text-xs text-[var(--text-muted)] italic">No saved reflection or 10th Step inventory for today yet.</p>`
+          : `<p class="text-xs text-[var(--text-muted)] italic">No saved reflections yet.</p>`;
         return;
       }
 
       list.innerHTML = displayKeys.map((dk) => {
         const entry = entries[dk];
         if (!entry) return '';
-        const text = formatEntryPlainText(entry);
+        const hasFree = Boolean(entry.freeform);
+        const s10Lines = entry.step10
+          ? STEP10_FIELDS.filter((f) => entry.step10[f.key]).map((f) => ({ label: f.label, text: entry.step10[f.key] }))
+          : [];
+
+        const freeBlock = hasFree
+          ? `<div class="rounded-lg bg-[var(--bg-card)]/80 border border-[var(--border-color)] p-3 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">Freeform Reflection</span>
+                <button type="button" onclick="setJournalMode('freeform'); loadNoteForDate('${escapeHtml(dk)}')" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">Edit Reflection</button>
+              </div>
+              <p class="text-xs sm:text-sm whitespace-pre-line text-[var(--text-secondary)]">${escapeHtml(entry.freeform)}</p>
+            </div>`
+          : '';
+
+        const step10Block = s10Lines.length
+          ? `<div class="rounded-lg bg-[var(--bg-card)]/80 border border-[var(--border-color)] p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">10th Step Inventory</span>
+                <button type="button" onclick="setJournalMode('step10'); loadNoteForDate('${escapeHtml(dk)}')" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">Edit Inventory</button>
+              </div>
+              <div class="space-y-1.5">
+                ${s10Lines.map((item) => `
+                  <div>
+                    <p class="text-[11px] font-semibold text-[var(--text-primary)]">${escapeHtml(item.label)}</p>
+                    <p class="text-xs sm:text-sm whitespace-pre-line text-[var(--text-secondary)]">${escapeHtml(item.text)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`
+          : '';
+
         return `
-          <div class="rounded-xl surface-subtle p-4 space-y-2">
+          <div class="rounded-xl surface-subtle p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-[var(--text-primary)]">${escapeHtml(formatDateKeyLong(dk))}</span>
-              <button type="button" onclick="loadNoteForDate('${escapeHtml(dk)}')" class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">Edit Note</button>
             </div>
-            <p class="text-xs sm:text-sm whitespace-pre-line text-[var(--text-secondary)]">${escapeHtml(text)}</p>
+            ${freeBlock}
+            ${step10Block}
           </div>
         `;
       }).join('');
@@ -3763,7 +3971,10 @@
 
     function exportSavedNotesToDocx() {
       const entries = getAllJournalEntries();
-      const keys = Object.keys(entries).sort().reverse();
+      const allKeys = Object.keys(entries).sort().reverse();
+      const jumpSel = document.getElementById('savedNotesDateJump');
+      const activeFilter = jumpSel ? jumpSel.value : activeDateKey;
+      const keys = activeFilter === 'all' ? allKeys : (entries[activeFilter] ? [activeFilter] : []);
       if (!keys.length) {
         showToast('No saved notes to export');
         return;
@@ -3772,7 +3983,8 @@
         heading: formatDateKeyLong(dk),
         paragraphs: formatEntryPlainText(entries[dk]).split('\n')
       }));
-      downloadDocxFromParagraphs('Daily-Recovery-Notes.docx', 'Personal Reflections & 10th Step Inventory', sections);
+      const filename = activeFilter === 'all' ? 'All-Daily-Recovery-Notes.docx' : `Recovery-Notes-${activeFilter}.docx`;
+      downloadDocxFromParagraphs(filename, 'Personal Reflections & 10th Step Inventory', sections);
     }
 
     function exportSavedReadingsToDocx() {
@@ -3963,7 +4175,7 @@
       if (banner) banner.classList.toggle('hidden', !isAnythingActive);
 
       if (playAllLabel) {
-        playAllLabel.textContent = isPlayingAllQueue ? 'Playing All 4...' : 'Listen to All 4';
+        playAllLabel.textContent = isPlayingAllQueue ? 'Playing All...' : 'Listen All';
       }
 
       if (meditationRemainingSec > 0) {
@@ -4219,69 +4431,54 @@
         window.speechSynthesis.onvoiceschanged = populateTtsVoices;
       }
       syncAudioControlsUI();
+
+      // Close the top toolbar Listen & Meditate popover when clicking outside
+      document.addEventListener('click', (e) => {
+        const group = document.getElementById('listenMeditateToolbarGroup');
+        const body = document.getElementById('listenSettingsBody');
+        if (!group || !body || body.classList.contains('hidden')) return;
+        if (!group.contains(e.target)) {
+          toggleListenSettingsPanel();
+        }
+      });
     }
 
     // =========================================================================
-    // 11. INITIALIZATION
+    // 11. APPLICATION INITIALIZATION
     // =========================================================================
-    let appInitialized = false;
-
     function initApp() {
-      if (appInitialized) return;
-      appInitialized = true;
-
-      let savedTheme = 'light';
       try {
-        const stored = localStorage.getItem(THEME_PREF_KEY) || localStorage.getItem('recovery_theme');
-        if (['light', 'sepia', 'dark'].includes(stored)) {
-          savedTheme = stored;
-        }
-      } catch (e) {}
-      setTheme(savedTheme);
+        const savedTheme = localStorage.getItem(THEME_PREF_KEY) || localStorage.getItem('recovery_theme') || 'light';
+        setTheme(savedTheme);
+      } catch (e) {
+        setTheme('light');
+      }
 
       try {
-        const savedScale = parseInt(localStorage.getItem('recovery_font_scale_v1'), 10);
-        if (!isNaN(savedScale) && savedScale >= 0 && savedScale <= 3) {
-          currentFontScale = savedScale;
-          if (document.body) {
-            document.body.classList.remove('reading-scale-0', 'reading-scale-1', 'reading-scale-2', 'reading-scale-3');
-            document.body.classList.add(`reading-scale-${currentFontScale}`);
-          }
+        const savedScale = localStorage.getItem('recovery_font_scale_v1');
+        if (savedScale !== null) {
+          currentFontScale = Math.max(0, Math.min(3, Number(savedScale) || 1));
+          adjustFontSize(0);
         }
       } catch (e) {}
 
       purgeLegacyCaches();
       updateTodayHeader();
-      pickRandomQuote();
-      renderSavedQuotesArchive();
-      initSobrietyTracker();
-      initListenAndMeditate();
-      loadAllReadingsForDate(activeDateKey, false);
-      renderReadingPracticeTracker();
-      renderSavedReadingsArchive();
-      loadNoteForDate(activeDateKey);
-      renderSavedNotesArchive();
       scheduleMidnightRollover();
 
-      const journalTa = document.getElementById('journalTextarea');
-      if (journalTa) {
-        let autoSaveTimer = null;
-        journalTa.addEventListener('input', () => {
-          clearTimeout(autoSaveTimer);
-          autoSaveTimer = setTimeout(() => saveCurrentJournalNote(false), 600);
-        });
-      }
+      pickRandomQuote();
+      renderSavedQuotesArchive();
 
-      STEP10_FIELDS.forEach((f) => {
-        const el = document.getElementById(f.id);
-        if (el) {
-          let step10Timer = null;
-          el.addEventListener('input', () => {
-            clearTimeout(step10Timer);
-            step10Timer = setTimeout(() => saveCurrentJournalNote(false), 600);
-          });
-        }
-      });
+      initSobrietyTracker();
+      renderReadingPracticeTracker(false);
+
+      loadNoteForDate(activeDateKey);
+      renderSavedNotesArchive();
+
+      renderSavedReadingsArchive();
+      initListenAndMeditate();
+
+      loadAllReadingsForDate(activeDateKey, false);
     }
 
     if (document.readyState === 'loading') {
