@@ -484,41 +484,43 @@
 
   <!-- Top Utility Toolbar -->
   <header class="no-print pwa-safe-header sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--accent)] shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+      <!-- Row 1 on Mobile: Brand Title + Mobile Install App Button -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--accent)] shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <span id="topBrandTitle" class="block font-semibold tracking-tight text-sm sm:text-base leading-tight truncate transition-colors duration-200" style="color: var(--accent);">Daily Recovery Readings</span>
         </div>
-        <div>
-          <span id="topBrandTitle" class="block font-semibold tracking-tight text-sm sm:text-base leading-tight transition-colors duration-200" style="color: var(--accent);">Daily Recovery Readings</span>
-        </div>
-      </div>
 
-      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
         <!-- Mobile-Only Install App Helper Button (Hidden on Desktop & Once Installed) -->
         <button
           type="button"
           id="mobileInstallAppBtn"
           onclick="handleMobileInstallClick()"
           title="Install Daily Recovery Readings on your phone"
-          class="hidden md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold surface-subtle text-[var(--accent)] border border-[var(--accent)]/30 hover:opacity-90 transition-opacity cursor-pointer"
+          class="hidden md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold surface-subtle text-[var(--accent)] border border-[var(--accent)]/30 hover:opacity-90 transition-opacity cursor-pointer shrink-0"
         >
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
           </svg>
           <span>Install App</span>
         </button>
+      </div>
 
+      <!-- Row 2 on Mobile: Tidy Control Groups -->
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
         <!-- Compact Listen & Meditate Controls in Top Toolbar -->
-        <div id="listenMeditateToolbarGroup" class="relative inline-flex items-center gap-1 rounded-xl p-1 surface-subtle" role="group" aria-label="Listen and Meditate">
+        <div id="listenMeditateToolbarGroup" class="relative inline-flex items-center gap-1 rounded-xl p-1 surface-subtle shrink-0" role="group" aria-label="Listen and Meditate">
           <button
             type="button"
             id="playAllReadingsBtn"
             onclick="togglePlayAllReadings()"
             title="Listen to all 4 daily readings"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+            class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap"
             style="background-color: var(--accent); color: #FFFFFF;"
           >
             <svg id="playAllReadingsIcon" class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -532,7 +534,7 @@
             id="stopAudioBtn"
             onclick="stopAllAudioAndMeditation(true)"
             title="Stop audio or meditation"
-            class="hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+            class="hidden inline-flex items-center gap-1 px-2 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
               <rect x="5" y="5" width="10" height="10" rx="1.5" />
@@ -547,7 +549,7 @@
             aria-controls="listenSettingsBody"
             onclick="toggleListenSettingsPanel()"
             title="Voice, pace & quiet meditation timer"
-            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             <svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -559,8 +561,8 @@
           </button>
 
           <!-- Dropdown Popover for Voice, Pace & Quiet Meditation Timer -->
-          <div id="listenSettingsBody" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-14 sm:top-full sm:mt-2 sm:w-96 z-40 surface-card rounded-2xl p-4 shadow-xl space-y-3.5 text-left">
-            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
+          <div id="listenSettingsBody" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-24 sm:top-full sm:mt-2 sm:w-96 z-40 surface-card rounded-2xl p-4 shadow-xl space-y-3.5 text-left">
+            <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="font-serif-reading text-sm font-semibold text-[var(--text-primary)]">Listen &amp; Meditate</h3>
                 <p class="text-[11px] text-[var(--text-muted)]">Spoken readings &amp; quiet singing-bowl timer</p>
@@ -616,24 +618,24 @@
         </div>
 
         <!-- Theme Switcher -->
-        <div class="inline-flex rounded-xl p-1 surface-subtle" role="group" aria-label="Color theme">
-          <button type="button" onclick="setTheme('light')" data-theme-option="light" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Light</button>
-          <button type="button" onclick="setTheme('sepia')" data-theme-option="sepia" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Warm Sepia</button>
-          <button type="button" onclick="setTheme('dark')" data-theme-option="dark" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">Dark</button>
+        <div class="inline-flex items-center rounded-xl p-1 surface-subtle shrink-0" role="group" aria-label="Color theme">
+          <button type="button" onclick="setTheme('light')" data-theme-option="light" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors cursor-pointer">Light</button>
+          <button type="button" onclick="setTheme('sepia')" data-theme-option="sepia" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap">Sepia</button>
+          <button type="button" onclick="setTheme('dark')" data-theme-option="dark" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-medium transition-colors cursor-pointer">Dark</button>
         </div>
 
         <!-- Font Size Controls -->
-        <div class="inline-flex rounded-xl p-1 surface-subtle" role="group" aria-label="Font size">
-          <button type="button" onclick="adjustFontSize(-1)" title="Smaller text" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A-</button>
-          <button type="button" onclick="adjustFontSize(1)" title="Larger text" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A+</button>
+        <div class="inline-flex items-center rounded-xl p-1 surface-subtle shrink-0" role="group" aria-label="Font size">
+          <button type="button" onclick="adjustFontSize(-1)" title="Smaller text" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A-</button>
+          <button type="button" onclick="adjustFontSize(1)" title="Larger text" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A+</button>
         </div>
 
-        <!-- Print Button -->
-        <button type="button" onclick="window.print()" title="Print readings" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+        <!-- Print Button (Hidden on very small screens to prevent crowding, available on tablet/desktop) -->
+        <button type="button" onclick="window.print()" title="Print readings" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
-          <span class="hidden sm:inline">Print</span>
+          <span>Print</span>
         </button>
       </div>
     </div>
@@ -684,27 +686,26 @@
           <cite id="quoteSource" class="not-italic text-xs sm:text-sm font-medium text-[var(--text-muted)] tracking-wide mb-5">
             Recovery Fellowship Wisdom
           </cite>
-
-          <div class="no-print flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-            <button type="button" onclick="pickRandomQuote()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-primary)] hover:opacity-85 transition-opacity cursor-pointer">
-              <svg class="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="no-print grid grid-cols-3 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full sm:w-auto">
+            <button type="button" onclick="pickRandomQuote()" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-primary)] hover:opacity-85 transition-opacity cursor-pointer">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              New Quote
+              <span class="truncate">New Quote</span>
             </button>
 
-            <button type="button" id="saveQuoteBtn" onclick="toggleSaveCurrentQuote()" title="Save quote" class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg id="saveQuoteIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" id="saveQuoteBtn" onclick="toggleSaveCurrentQuote()" title="Save quote" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg id="saveQuoteIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
-              <span id="saveQuoteLabel">Save Quote</span>
+              <span id="saveQuoteLabel" class="truncate">Save Quote</span>
             </button>
 
-            <button type="button" onclick="copyCurrentQuote()" class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="copyCurrentQuote()" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
-              Copy Quote
+              <span class="truncate">Copy Quote</span>
             </button>
           </div>
         </div>
@@ -712,25 +713,26 @@
 
       <!-- Sobriety & Clean Time Counter (Collapsed by Default, Persistent Once Opened) -->
       <div id="sobrietyTrackerCard" class="no-print max-w-3xl mx-auto w-full surface-card rounded-2xl p-4 sm:p-7 text-left">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <div>
+            <div class="min-w-0">
               <h2 class="font-serif-reading text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-tight">Sobriety &amp; Clean Time</h2>
-              <p id="sobrietyStartDateSubtitle" class="text-[11px] text-[var(--text-muted)]">Set your clean or sobriety date to track milestones</p>
+              <p id="sobrietyStartDateSubtitle" class="text-[11px] text-[var(--text-muted)] truncate">Set your clean or sobriety date to track milestones</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button type="button" id="sobrietyEditDateBtn" onclick="openSobrietyDateForm(true)" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="sobrietyEditDateBtn" onclick="openSobrietyDateForm(true)" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span>Change Date</span>
+              <span class="hidden sm:inline">Change Date</span>
+              <span class="sm:hidden">Date</span>
             </button>
 
             <button
@@ -739,7 +741,7 @@
               aria-expanded="false"
               aria-controls="sobrietyTrackerBody"
               onclick="toggleSobrietyTrackerPanel()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               <span id="sobrietyTrackerToggleLabel">Show</span>
               <svg id="sobrietyTrackerChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -885,38 +887,40 @@
 
       <!-- Card 1: Twenty-Four Hours a Day -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Twenty-Four Hours a Day</h2>
-          <div class="no-print flex items-center flex-wrap gap-1.5 shrink-0">
-            <button type="button" id="listenBtn-tfh" onclick="toggleListenCard('tfh')" title="Listen to Twenty-Four Hours a Day" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>Listen</span>
-            </button>
-            <button type="button" id="saveBtn-tfh" onclick="toggleSaveReadingCard('tfh')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>Save</span>
-            </button>
-            <button type="button" onclick="shareReadingCard('tfh')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            <button type="button" onclick="copyReadingCard('tfh')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+          <div class="no-print flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="listenBtn-tfh" onclick="toggleListenCard('tfh')" title="Listen to Twenty-Four Hours a Day" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" id="saveBtn-tfh" onclick="toggleSaveReadingCard('tfh')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" onclick="shareReadingCard('tfh')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="copyReadingCard('tfh')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               id="readingToggleBtn-tfh"
               aria-expanded="true"
               aria-controls="readingBodyWrapper-tfh"
               onclick="toggleReadingCardPanel('tfh')"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               <span id="readingToggleLabel-tfh">Hide</span>
               <svg id="readingChevron-tfh" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -932,38 +936,40 @@
 
       <!-- Card 2: Daily Reflections -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Daily Reflections</h2>
-          <div class="no-print flex items-center flex-wrap gap-1.5 shrink-0">
-            <button type="button" id="listenBtn-dr" onclick="toggleListenCard('dr')" title="Listen to Daily Reflections" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>Listen</span>
-            </button>
-            <button type="button" id="saveBtn-dr" onclick="toggleSaveReadingCard('dr')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>Save</span>
-            </button>
-            <button type="button" onclick="shareReadingCard('dr')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            <button type="button" onclick="copyReadingCard('dr')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+          <div class="no-print flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="listenBtn-dr" onclick="toggleListenCard('dr')" title="Listen to Daily Reflections" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" id="saveBtn-dr" onclick="toggleSaveReadingCard('dr')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" onclick="shareReadingCard('dr')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="copyReadingCard('dr')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               id="readingToggleBtn-dr"
               aria-expanded="true"
               aria-controls="readingBodyWrapper-dr"
               onclick="toggleReadingCardPanel('dr')"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               <span id="readingToggleLabel-dr">Hide</span>
               <svg id="readingChevron-dr" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -979,38 +985,40 @@
 
       <!-- Card 3: As Bill Sees It -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">As Bill Sees It</h2>
-          <div class="no-print flex items-center flex-wrap gap-1.5 shrink-0">
-            <button type="button" id="listenBtn-absi" onclick="toggleListenCard('absi')" title="Listen to As Bill Sees It" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>Listen</span>
-            </button>
-            <button type="button" id="saveBtn-absi" onclick="toggleSaveReadingCard('absi')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>Save</span>
-            </button>
-            <button type="button" onclick="shareReadingCard('absi')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            <button type="button" onclick="copyReadingCard('absi')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+          <div class="no-print flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="listenBtn-absi" onclick="toggleListenCard('absi')" title="Listen to As Bill Sees It" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" id="saveBtn-absi" onclick="toggleSaveReadingCard('absi')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" onclick="shareReadingCard('absi')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="copyReadingCard('absi')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               id="readingToggleBtn-absi"
               aria-expanded="true"
               aria-controls="readingBodyWrapper-absi"
               onclick="toggleReadingCardPanel('absi')"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               <span id="readingToggleLabel-absi">Hide</span>
               <svg id="readingChevron-absi" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1026,38 +1034,40 @@
 
       <!-- Card 4: Just for Today -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Just for Today</h2>
-          <div class="no-print flex items-center flex-wrap gap-1.5 shrink-0">
-            <button type="button" id="listenBtn-jft" onclick="toggleListenCard('jft')" title="Listen to Just for Today" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>Listen</span>
-            </button>
-            <button type="button" id="saveBtn-jft" onclick="toggleSaveReadingCard('jft')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>Save</span>
-            </button>
-            <button type="button" onclick="shareReadingCard('jft')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            <button type="button" onclick="copyReadingCard('jft')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+          <div class="no-print flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="listenBtn-jft" onclick="toggleListenCard('jft')" title="Listen to Just for Today" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" id="saveBtn-jft" onclick="toggleSaveReadingCard('jft')" title="Save reading" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" onclick="shareReadingCard('jft')" title="Share reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="copyReadingCard('jft')" title="Copy reading" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               id="readingToggleBtn-jft"
               aria-expanded="true"
               aria-controls="readingBodyWrapper-jft"
               onclick="toggleReadingCardPanel('jft')"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               <span id="readingToggleLabel-jft">Hide</span>
               <svg id="readingChevron-jft" class="w-4 h-4 transition-transform duration-200" style="transform: rotate(180deg);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1073,41 +1083,49 @@
 
       <!-- Card 5: Daily Readings Summary (Collapsed/Hidden on Initial Page Load) -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div>
             <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)] block mb-0.5">Unified Reflection</span>
             <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Daily Readings Summary</h2>
           </div>
-          <div class="no-print flex items-center flex-wrap gap-1.5 shrink-0">
-            <button type="button" id="listenBtn-summary" onclick="toggleListenCard('summary')" title="Listen to Daily Readings Summary" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span>Listen</span>
-            </button>
-            <button type="button" id="saveBtn-summary" onclick="toggleSaveReadingCard('summary')" title="Save summary" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              <span>Save</span>
-            </button>
-            <button type="button" onclick="shareReadingCard('summary')" title="Share summary" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </button>
-            <button type="button" onclick="copyReadingCard('summary')" title="Copy summary" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+          <div class="no-print flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="listenBtn-summary" onclick="toggleListenCard('summary')" title="Listen to Daily Readings Summary" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" onclick="regenerateDailySummaryNow()" title="Regenerate today's summary from current readings" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[var(--accent)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline">Refresh</span>
+              </button>
+              <button type="button" id="saveBtn-summary" onclick="toggleSaveReadingCard('summary')" title="Save summary" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" onclick="shareReadingCard('summary')" title="Share summary" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
+              <button type="button" onclick="copyReadingCard('summary')" title="Copy summary" class="p-2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg surface-subtle sm:bg-transparent sm:border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <button
               type="button"
               id="summaryToggleBtn"
               aria-expanded="false"
               aria-controls="summaryBodyWrapper"
               onclick="toggleDailySummaryPanel()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               <span id="summaryToggleLabel">Show</span>
               <svg id="summaryChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1672,7 +1690,7 @@
     const OVERRIDE_PREFIX = 'recovery_readings_override_v40_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
-    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v12_';
+    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v16_';
     const SHARED_SUMMARY_BUCKET = '9xK4mP7vQ2nL8wR5tY3zB6';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const SOBRIETY_STORAGE_KEY = 'recovery_sobriety_tracker_v1';
@@ -3395,12 +3413,39 @@
       generateOrLoadDailySummary(dateKey);
     }
 
-    async function fetchSharedDailySummary(dateKey) {
+    function computeReadingsFingerprint(readings) {
+      const combined = CANONICAL_ORDER.map((k) => {
+        const items = (readings && readings[k]) || [];
+        return `${k}:` + items.map((i) => String(i.text || '').trim()).join('|');
+      }).join('||');
+      let hash = 2166136261;
+      for (let i = 0; i < combined.length; i++) {
+        hash ^= combined.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `${combined.length}_${(hash >>> 0).toString(36)}`;
+    }
+
+    function hasAllFourReadingsLoaded(readings) {
+      return CANONICAL_ORDER.every((k) => {
+        const items = (readings && readings[k]) || [];
+        if (!items.length) return false;
+        const text = items.map((i) => i.text || '').join(' ');
+        return !/could not be reached right now/i.test(text);
+      });
+    }
+
+    async function fetchSharedDailySummary(dateKey, expectedFingerprint) {
       try {
-        const resp = await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v12_${dateKey}`);
+        const resp = await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v16_${dateKey}`);
         if (resp.ok) {
           const data = await resp.json();
-          if (data && Array.isArray(data.items) && data.items.length >= 10) {
+          if (
+            data &&
+            data.fingerprint === expectedFingerprint &&
+            Array.isArray(data.items) &&
+            isValidGeneratedSummary(data.items)
+          ) {
             return data.items;
           }
         }
@@ -3408,12 +3453,12 @@
       return null;
     }
 
-    async function publishSharedDailySummary(dateKey, items) {
+    async function publishSharedDailySummary(dateKey, fingerprint, items) {
       try {
-        await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v12_${dateKey}`, {
+        await fetch(`https://kvdb.io/${SHARED_SUMMARY_BUCKET}/summary_v16_${dateKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dateKey, items })
+          body: JSON.stringify({ dateKey, fingerprint, items })
         });
       } catch (e) {}
     }
@@ -3441,161 +3486,167 @@
         .map((i) => String(i.text).replace(/\s+/g, ' ').trim())
         .filter(Boolean);
 
-      const extractCleanSentences = (paras) => {
-        const joined = paras.join(' ');
-        return joined
-          .split(/(?<=[.!?])\s+/)
-          .map((s) => s.replace(/\s+/g, ' ').trim())
-          .filter((s) => {
-            if (s.length < 30 || s.length > 235) return false;
-            if (s.endsWith('?')) return false;
-            if (/^["“'—–-]/.test(s)) return false;
-            if (/\b(?:p\.|pp\.|page\s+\d+|chapter\s+\d+)\b/i.test(s)) return false;
-            return true;
-          });
+      const cleanTitle = (raw) => String(raw || '')
+        .replace(/\s-\sPage\s+\d+.*$/i, '')
+        .replace(/["“”]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      const getHeadingTitle = (items) => {
+        const sub = (items || []).find((i) => i && i.type === 'subheading' && i.text && !/^(?:Thought for the Day|Meditation for the Day|Prayer for the Day|Just for Today|A\.A\. Thought for the Day)\s*:?$/i.test(i.text));
+        return sub ? cleanTitle(sub.text) : '';
       };
 
-      const ensureSentenceCap = (s) => {
-        if (!s) return '';
-        const trimmed = s.trim();
-        return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-      };
-
-      const polishStandaloneSentence = (s) => {
-        if (!s) return '';
-        let out = ensureSentenceCap(s).replace(/[,;:\s]+$/, '');
-        if (!/[.!?]$/.test(out)) out += '.';
-        return out;
-      };
-
-      const detectThemeReflection = (paras) => {
-        const blob = paras.join(' ').toLowerCase();
-        if (/\b(fear|afraid|anxious|worry|courage|trust|faith)\b/.test(blob)) {
-          return 'Beneath surface anxiety, this passage points us toward trust—reminding us that fear loses its grip the moment we stop trying to control outcomes and place our confidence in a Power greater than ourselves.';
-        }
-        if (/\b(resentment|anger|forgive|forgiveness|love|compassion|patience|tolerance)\b/.test(blob)) {
-          return 'Rather than keeping score or clinging to old hurts, we are called into a larger spirit of patience and goodwill, recognizing that serenity is restored when we choose understanding over pride.';
-        }
-        if (/\b(humility|pride|ego|self-will|surrender|willingness|accept|acceptance)\b/.test(blob)) {
-          return 'True strength in recovery rarely looks like forcing our own way; instead, it grows quietly as self-will yields to willingness, honesty, and the grace of living on life’s terms.';
-        }
-        if (/\b(pray|prayer|meditat|god|higher power|spirit|spiritual|guidance|quiet)\b/.test(blob)) {
-          return 'By stepping out of the rush of daily demands into conscious contact and stillness, we create space to hear deeper guidance and align our actions with spiritual principles.';
-        }
-        if (/\b(service|help|others|fellowship|give|share|alone|together)\b/.test(blob)) {
-          return 'Recovery deepens when it moves outward—showing us that carrying the message and showing up for another person frees us from self-absorption and anchors our own sobriety.';
-        }
-        if (/\b(gratitude|grateful|thank|joy|peace|serenity|present|today)\b/.test(blob)) {
-          return 'When we anchor our attention in gratitude for what is right in front of us, even ordinary moments become steady ground for peace and spiritual renewal.';
-        }
-        return 'Looked at more closely, this reading challenges us to move past surface habits and practice steady honesty, willingness, and spiritual presence in the small choices of ordinary life.';
-      };
-
-      const synthesizeDeepReflection = (items, openingFrame, practicalBridge, fallbackBody, closingQuestion) => {
-        const paras = cleanParagraphs(items);
-        if (!paras.length) {
-          return `${fallbackBody} ${closingQuestion}`;
-        }
-
-        const sentences = extractCleanSentences(paras);
-        const firstCore = sentences[0] || '';
-        const midCore = sentences.length >= 3 ? sentences[Math.floor(sentences.length / 2)] : '';
-        const endCore = sentences.length >= 2 ? sentences[sentences.length - 1] : '';
-
-        const chosenInsights = [];
-        for (const candidate of [firstCore, midCore, endCore]) {
-          if (candidate && !chosenInsights.includes(candidate)) {
-            chosenInsights.push(candidate);
+      const parseTfhSections = (items) => {
+        const buckets = { thought: [], meditation: [], prayer: [], general: [] };
+        let current = 'general';
+        for (const item of (items || [])) {
+          if (!item || !item.text || /could not be reached right now/i.test(item.text)) continue;
+          const t = String(item.text).replace(/\s+/g, ' ').trim();
+          if (item.type === 'subheading') {
+            if (/thought/i.test(t)) current = 'thought';
+            else if (/meditation/i.test(t)) current = 'meditation';
+            else if (/prayer/i.test(t)) current = 'prayer';
+            continue;
           }
-          if (chosenInsights.length >= 2) break;
+          if (item.type === 'paragraph') {
+            buckets[current].push(t);
+          }
         }
-
-        const themeDepth = detectThemeReflection(paras);
-        const parts = [openingFrame];
-        chosenInsights.forEach((s) => parts.push(polishStandaloneSentence(s)));
-        parts.push(themeDepth);
-        parts.push(practicalBridge);
-        parts.push(closingQuestion);
-
-        return parts.join(' ');
+        return buckets;
       };
 
-      const tfhParas = cleanParagraphs(readings.tfh);
+      const tfhBuckets = parseTfhSections(readings.tfh);
+      const tfhAllParas = cleanParagraphs(readings.tfh);
       const drParas = cleanParagraphs(readings.dr);
       const absiParas = cleanParagraphs(readings.absi);
       const jftParas = cleanParagraphs(readings.jft);
 
-      const tfhSummary = synthesizeDeepReflection(
-        readings.tfh,
-        'Today’s meditation invites us to begin the day by stepping out of self-centered momentum and examining our inner posture.',
-        'Carried into the hours ahead, this quiet morning alignment helps us respond with grace rather than reacting out of old impulse.',
-        'Today’s meditation invites us to step out of self-centered momentum, quiet the clamor of self-will, and align our intentions with steady spiritual guidance before the day unfolds.',
-        'Where in your life right now might slowing down for honest prayer and quiet listening bring clarity to a decision or tension you are carrying?'
-      );
+      const drTitle = getHeadingTitle(readings.dr);
+      const absiTitle = getHeadingTitle(readings.absi);
+      const jftTitle = getHeadingTitle(readings.jft);
 
-      const drSummary = synthesizeDeepReflection(
-        readings.dr,
-        'Today’s reflection explores how everyday recovery principles reshape the way we meet discomfort, change, and personal responsibility.',
-        'In practice, this asks us to notice where we are still resisting reality and to choose open-handed honesty instead.',
-        'Today’s reflection illuminates how courageous self-honesty softens inner resistance, turning difficult moments into doorways for emotional maturity and lasting serenity.',
-        'What truth in today’s reflection is gently inviting you to let go of an old defense and meet yourself—or someone else—with deeper honesty?'
-      );
+      const THEME_LEXICON = [
+        {
+          id: 'surrender',
+          pattern: /\b(surrender|let go|turn it over|control|self-will|willing|willingness|accept|acceptance|powerless|yield)\b/g,
+          noun: 'humble surrender',
+          tension: 'the exhausting impulse to force outcomes on our own terms',
+          invitation: 'loosening our grip and trusting a wisdom larger than our own plans',
+          question: 'Where are you still gripping tightly to an outcome that peace is asking you to release?'
+        },
+        {
+          id: 'fear_trust',
+          pattern: /\b(fear|afraid|anxious|anxiety|worry|worries|courage|trust|faith|confidence|uncertain|unknown)\b/g,
+          noun: 'courageous trust',
+          tension: 'the quiet anxieties that tempt us to shrink back or self-protect',
+          invitation: 'stepping forward in faith even when the whole path ahead is not yet visible',
+          question: 'What would change today if you answered your loudest fear with quiet trust instead of control?'
+        },
+        {
+          id: 'grace_forgiveness',
+          pattern: /\b(resentment|anger|forgive|forgiveness|love|compassion|patience|tolerance|kindness|understanding|judge|judgment)\b/g,
+          noun: 'patient grace',
+          tension: 'old resentments and harsh judgments toward ourselves or others',
+          invitation: 'choosing understanding and goodwill over keeping score',
+          question: 'Who in your life—including yourself—could use the same patience and grace you hope to receive today?'
+        },
+        {
+          id: 'spiritual_contact',
+          pattern: /\b(pray|prayer|meditat|god|higher power|spirit|spiritual|guidance|quiet|still|conscious contact|strength)\b/g,
+          noun: 'conscious spiritual contact',
+          tension: 'the inner noise and hurry that drown out deeper guidance',
+          invitation: 'pausing long enough in stillness to listen before we react',
+          question: 'When the day grows noisy, how will you create a quiet pause to reconnect with your Higher Power?'
+        },
+        {
+          id: 'honesty_humility',
+          pattern: /\b(honest|honesty|truth|humility|humble|pride|ego|amends|inventory|character|mistake|faults|admit)\b/g,
+          noun: 'rigorous honesty',
+          tension: 'the subtle disguises of pride, rationalization, and self-justification',
+          invitation: 'seeing ourselves clearly without shame and making things right promptly',
+          question: 'What small truth are you being invited to face honestly today before it grows heavier?'
+        },
+        {
+          id: 'service_fellowship',
+          pattern: /\b(service|help|helping|others|fellowship|give|giving|share|sharing|alone|together|sponsor|reach out)\b/g,
+          noun: 'selfless service',
+          tension: 'the isolation of staying trapped inside our own thoughts',
+          invitation: 'discovering freedom and purpose by showing up for someone else',
+          question: 'Whose burden could become a little lighter today simply because you chose to reach out and listen?'
+        },
+        {
+          id: 'gratitude_present',
+          pattern: /\b(gratitude|grateful|thank|thankful|joy|peace|serenity|present|today|one day|moment|gift)\b/g,
+          noun: 'grounded gratitude',
+          tension: 'regret over yesterday or worry borrowed from tomorrow',
+          invitation: 'receiving the quiet gifts already waiting inside this single twenty-four-hour day',
+          question: 'If you measured today solely by the grace already in front of you, what would you give thanks for right now?'
+        }
+      ];
 
-      const absiSummary = synthesizeDeepReflection(
-        readings.absi,
-        'In today’s passage, Bill reflects candidly on the inner turning points where pride and self-reliance give way to real spiritual growth.',
-        'What makes this wisdom enduring is its realism: we do not have to be flawless to grow, only willing to stay teachable.',
-        'Bill’s words remind us that spiritual awakening rarely arrives through perfection; it takes root at the exact boundary where pride yields to humility and we remain willing to learn.',
-        'How might practicing a gentler, more teachable humility today shift the way you carry a burden you have been trying to solve alone?'
-      );
-
-      const jftSummary = synthesizeDeepReflection(
-        readings.jft,
-        'Today’s reading translates deep spiritual truth into grounded, twenty-four-hour living that we can actually walk out today.',
-        'By narrowing our focus from lifetime guarantees to faithful action right where our feet stand, overwhelming fears lose their power.',
-        'Today’s reading brings spiritual principles down to earth, reminding us that lasting freedom is built one honest, unhurried twenty-four-hour stretch at a time.',
-        'What is one concrete, compassionate choice you can make just for today to turn this principle into lived action?'
-      );
-
-      const pickReadableTheme = (paras, idxPref = 0) => {
-        const sents = extractCleanSentences(paras);
-        const filtered = sents.filter((s) => s.length >= 38 && s.length <= 165);
-        const pick = filtered[idxPref] || filtered[0] || sents[0] || '';
-        return polishStandaloneSentence(pick);
+      const scoreTextThemes = (text) => {
+        const lower = String(text || '').toLowerCase();
+        return THEME_LEXICON
+          .map((t) => {
+            const matches = lower.match(t.pattern);
+            return { theme: t, score: matches ? matches.length : 0 };
+          })
+          .filter((entry) => entry.score > 0)
+          .sort((a, b) => b.score - a.score);
       };
 
-      const t1 = pickReadableTheme(tfhParas, 0);
-      const t2 = pickReadableTheme(drParas, 0);
-      const t3 = pickReadableTheme(absiParas, 0);
-      const t4 = pickReadableTheme(jftParas, 0);
+      const overallScores = scoreTextThemes([
+        ...tfhAllParas,
+        ...drParas,
+        ...absiParas,
+        ...jftParas,
+        drTitle,
+        absiTitle,
+        jftTitle
+      ].join(' '));
 
-      const threadParts = [
-        'Taken together, today’s four readings trace a complete arc from inner stillness to lived spiritual action.'
-      ];
-      if (t1 && t2) {
-        threadParts.push(`${t1} Building on that foundation, ${t2.charAt(0).toLowerCase() + t2.slice(1)}`);
-      }
-      if (t3 && t4) {
-        threadParts.push(`At the same time, ${t3.charAt(0).toLowerCase() + t3.slice(1)} Finally, ${t4.charAt(0).toLowerCase() + t4.slice(1)}`);
-      }
-      threadParts.push(
-        'Across all four traditions, the deeper invitation is unmistakable: true peace in recovery is never found by controlling the world around us, but by surrendering ego, practicing honest self-awareness, and taking the next right step in humility.'
-      );
-      threadParts.push(
-        'As you step into the rest of your day, where can you weave this shared spirit of surrender, honesty, and purposeful action into the moment right in front of you?'
-      );
+      const primary = overallScores[0]?.theme || THEME_LEXICON[0];
+      const secondary = overallScores[1]?.theme || THEME_LEXICON[6];
+
+      const tfhTop = scoreTextThemes([...tfhBuckets.thought, ...tfhBuckets.meditation, ...tfhBuckets.prayer, ...tfhAllParas].join(' '))[0]?.theme || primary;
+      const drTop = scoreTextThemes([drTitle, ...drParas].join(' '))[0]?.theme || primary;
+      const absiTop = scoreTextThemes([absiTitle, ...absiParas].join(' '))[0]?.theme || secondary;
+      const jftTop = scoreTextThemes([jftTitle, ...jftParas].join(' '))[0]?.theme || secondary;
+
+      const titleMention = [drTitle, absiTitle, jftTitle].filter(Boolean);
+      const openingSentence = titleMention.length >= 2
+        ? `Across today’s reflections—from "${titleMention[0]}" to "${titleMention[1]}"—a single spiritual current runs quietly beneath every page: the movement from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`
+        : `Read together as a single conversation, today’s four meditations trace a clear inward journey from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`;
+
+      const tfhSentence = `Twenty-Four Hours a Day opens the morning by centering our thoughts, meditation, and prayer on ${tfhTop.noun}, reminding us that genuine strength begins when we practice ${tfhTop.invitation}.`;
+
+      const drSentence = drTitle
+        ? `Daily Reflections builds on that foundation in "${drTitle}," illustrating how ${drTop.noun} reshapes the way we meet everyday challenges rather than trying to outrun them.`
+        : `Daily Reflections deepens that insight, showing how ${drTop.noun} transforms the way we meet everyday challenges rather than trying to outrun them.`;
+
+      const absiSentence = absiTitle
+        ? `In "${absiTitle}," As Bill Sees It widens the lens with hard-won perspective, pointing out that lasting growth rarely comes from ${absiTop.tension}, but from ${absiTop.invitation}.`
+        : `As Bill Sees It widens the lens with seasoned perspective, reminding us that lasting growth rarely comes from ${absiTop.tension}, but from ${absiTop.invitation}.`;
+
+      const jftSentence = jftTitle
+        ? `Finally, Just for Today gathers all of these threads into the practical reality of "${jftTitle}," anchoring our commitment to live out ${jftTop.noun} one steady choice at a time.`
+        : `Finally, Just for Today gathers all of these threads into the practical reality of the next twenty-four hours, anchoring our commitment to live out ${jftTop.noun} one steady choice at a time.`;
+
+      const fullParagraph = [
+        openingSentence,
+        tfhSentence,
+        drSentence,
+        absiSentence,
+        jftSentence,
+        primary.question
+      ].join(' ');
 
       return [
-        { type: 'subheading', text: 'Twenty-Four Hours a Day' },
-        { type: 'paragraph', text: tfhSummary },
-        { type: 'subheading', text: 'Daily Reflections' },
-        { type: 'paragraph', text: drSummary },
-        { type: 'subheading', text: 'As Bill Sees It' },
-        { type: 'paragraph', text: absiSummary },
-        { type: 'subheading', text: 'Just for Today' },
-        { type: 'paragraph', text: jftSummary },
         { type: 'subheading', text: 'Today’s Unifying Thread' },
-        { type: 'paragraph', text: threadParts.join(' ') }
+        { type: 'paragraph', text: fullParagraph }
       ];
     }
 
@@ -3611,10 +3662,10 @@
       };
 
       const combinedSource = [
-        formatReadingForPrompt('Twenty-Four Hours a Day', readings.tfh),
-        formatReadingForPrompt('Daily Reflections', readings.dr),
-        formatReadingForPrompt('As Bill Sees It', readings.absi),
-        formatReadingForPrompt('Just for Today', readings.jft)
+        formatReadingForPrompt('Twenty-Four Hours a Day (Thought, Meditation, and Prayer)', readings.tfh),
+        formatReadingForPrompt('Daily Reflections (Complete Reading)', readings.dr),
+        formatReadingForPrompt('As Bill Sees It (Complete Reading)', readings.absi),
+        formatReadingForPrompt('Just for Today (Complete Reading & Commitment)', readings.jft)
       ].join('\n\n');
 
       if (/could not be reached right now/i.test(combinedSource)) {
@@ -3622,10 +3673,10 @@
       }
 
       const systemPrompt = [
-        'You are a thoughtful, articulate Twelve-Step recovery writer crafting a shared daily reflection summary with genuine spiritual and emotional depth.',
-        'Write with natural elegance, warmth, and effortless readability—clear, flowing sentences that feel grounded and human, never dense, overly ornate, or preachy.',
-        'For each of the 4 daily readings, write 4-5 rich, insightful sentences that unpack the core message of that reading, explore its deeper spiritual meaning and practical application in recovery, and end with one thought-provoking question addressed directly to the reader ("you").',
-        'For "unifyingThread", write 5-6 deeply resonant, cohesive sentences weaving the specific themes of all 4 readings together into a meaningful whole, exploring how they build upon one another, and ending with one reflective question addressed directly to the reader as its final sentence.'
+        'You are a thoughtful, articulate Twelve-Step recovery writer crafting a cohesive, thought-provoking daily reflection ("Today’s Unifying Thread").',
+        'Synthesize the core ideas across all four complete readings—including the Thought, Meditation, and Prayer of Twenty-Four Hours a Day, the full narrative of Daily Reflections, the full reflection in As Bill Sees It, and the complete passage and closing commitment of Just for Today.',
+        'Never stitch raw sentence fragments together; instead, write original, smooth, deeply insightful prose where every sentence transitions naturally into the next.',
+        'Write 5–6 cohesive sentences in "unifyingThread" that uncover the shared spiritual tension and invitation connecting all four readings, ending with one genuinely thought-provoking personal question addressed to "you".'
       ].join(' ');
 
       const userPrompt = `Date: ${formatDateKeyLong(dateKey)}\n\n${combinedSource}`;
@@ -3641,13 +3692,9 @@
           responseSchema: {
             type: 'OBJECT',
             properties: {
-              tfh: { type: 'STRING' },
-              dr: { type: 'STRING' },
-              absi: { type: 'STRING' },
-              jft: { type: 'STRING' },
               unifyingThread: { type: 'STRING' }
             },
-            required: ['tfh', 'dr', 'absi', 'jft', 'unifyingThread']
+            required: ['unifyingThread']
           }
         }
       };
@@ -3671,59 +3718,66 @@
           const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!rawJson) return null;
           const parsed = JSON.parse(rawJson);
-          if (!parsed.tfh || !parsed.dr || !parsed.absi || !parsed.jft || !parsed.unifyingThread) {
+          if (!parsed.unifyingThread) {
             return null;
           }
 
           return [
-            { type: 'subheading', text: 'Twenty-Four Hours a Day' },
-            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.tfh, 'How does this insight invite you to approach today differently?') },
-            { type: 'subheading', text: 'Daily Reflections' },
-            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.dr, 'What does today’s reflection reveal about where you are right now?') },
-            { type: 'subheading', text: 'As Bill Sees It' },
-            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.absi, 'Where in your life could this perspective bring greater peace today?') },
-            { type: 'subheading', text: 'Just for Today' },
-            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.jft, 'What single step can you take just for today to practice this?') },
             { type: 'subheading', text: 'Today’s Unifying Thread' },
-            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.unifyingThread, 'How will you carry this shared thread into your day?') }
+            { type: 'paragraph', text: ensureEndsWithQuestion(parsed.unifyingThread, 'How will you weave today’s shared message into the hours ahead?') }
           ];
         } catch (e) {
           if (attempt < delays.length) {
             await new Promise((r) => setTimeout(r, delays[attempt]));
+            continue;
           }
+          return null;
         }
       }
       return null;
     }
 
     function isValidGeneratedSummary(items) {
-      if (!Array.isArray(items) || items.length < 10) return false;
-      const joined = items.map((i) => i.text || '').join(' ');
-      if (/could not be reached right now/i.test(joined)) return false;
-      return true;
+      if (!Array.isArray(items) || items.length < 2) return false;
+      const joined = items.map((i) => String(i.text || '')).join(' ').trim();
+      return joined.length >= 120 && !/could not be reached right now/i.test(joined);
     }
 
-    function generateOrLoadDailySummary(dateKey) {
+    function generateOrLoadDailySummary(dateKey, forceRegenerate = false) {
       const localKey = SUMMARY_CACHE_PREFIX + dateKey;
-      try {
-        const raw = localStorage.getItem(localKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (isValidGeneratedSummary(parsed)) {
-            currentReadings.summary = parsed;
-            renderReadingItems(CARD_META.summary.bodyId, parsed);
-            updateSaveReadingButtonState('summary');
-            return;
-          }
-        }
-      } catch (e) {}
+      const fingerprint = computeReadingsFingerprint(currentReadings);
+      const allLoaded = hasAllFourReadingsLoaded(currentReadings);
 
-      if (inFlightSummaryPromises.has(dateKey)) return;
+      if (!forceRegenerate && allLoaded) {
+        try {
+          const raw = localStorage.getItem(localKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              parsed.fingerprint === fingerprint &&
+              isValidGeneratedSummary(parsed.items)
+            ) {
+              currentReadings.summary = parsed.items;
+              renderReadingItems(CARD_META.summary.bodyId, parsed.items);
+              updateSaveReadingButtonState('summary');
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const flightKey = `${dateKey}:${fingerprint}`;
+      if (!forceRegenerate && inFlightSummaryPromises.has(flightKey)) return;
 
       const task = (async () => {
-        let finalItems = await fetchSharedDailySummary(dateKey);
-        if (!isValidGeneratedSummary(finalItems)) {
-          finalItems = null;
+        let finalItems = null;
+
+        if (!forceRegenerate && allLoaded) {
+          finalItems = await fetchSharedDailySummary(dateKey, fingerprint);
+          if (!isValidGeneratedSummary(finalItems)) {
+            finalItems = null;
+          }
         }
 
         if (!finalItems) {
@@ -3732,27 +3786,41 @@
             ? aiItems
             : buildDeterministicFallbackSummary(currentReadings);
 
-          const raceShared = await fetchSharedDailySummary(dateKey);
-          if (isValidGeneratedSummary(raceShared)) {
-            finalItems = raceShared;
-          } else if (isValidGeneratedSummary(finalItems)) {
-            publishSharedDailySummary(dateKey, finalItems);
+          if (!forceRegenerate && allLoaded) {
+            const raceShared = await fetchSharedDailySummary(dateKey, fingerprint);
+            if (isValidGeneratedSummary(raceShared)) {
+              finalItems = raceShared;
+            } else if (isValidGeneratedSummary(finalItems)) {
+              publishSharedDailySummary(dateKey, fingerprint, finalItems);
+            }
+          } else if (forceRegenerate && allLoaded && isValidGeneratedSummary(finalItems)) {
+            publishSharedDailySummary(dateKey, fingerprint, finalItems);
           }
         }
 
         currentReadings.summary = finalItems;
         try {
-          if (isValidGeneratedSummary(finalItems)) {
-            localStorage.setItem(localKey, JSON.stringify(finalItems));
+          if (allLoaded && isValidGeneratedSummary(finalItems)) {
+            localStorage.setItem(localKey, JSON.stringify({ fingerprint, items: finalItems }));
           }
         } catch (e) {}
         renderReadingItems(CARD_META.summary.bodyId, finalItems);
         updateSaveReadingButtonState('summary');
       })().finally(() => {
-        inFlightSummaryPromises.delete(dateKey);
+        inFlightSummaryPromises.delete(flightKey);
       });
 
-      inFlightSummaryPromises.set(dateKey, task);
+      inFlightSummaryPromises.set(flightKey, task);
+    }
+
+    function regenerateDailySummaryNow() {
+      renderReadingSkeleton(CARD_META.summary.bodyId);
+      const wrapper = document.getElementById('summaryBodyWrapper');
+      if (wrapper && wrapper.classList.contains('hidden')) {
+        toggleDailySummaryPanel();
+      }
+      generateOrLoadDailySummary(activeDateKey, true);
+      showToast('Daily summary refreshed');
     }
 
     function getReadingPlainText(cardKey) {
