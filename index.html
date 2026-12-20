@@ -3027,10 +3027,7 @@
         if ((wasHidden || allowConfetti) && !sobrietyState.celebratedIds.includes(latestEarned.id)) {
           sobrietyState.celebratedIds.push(latestEarned.id);
           persistSobrietyState();
-          const trackerBody = document.getElementById('sobrietyTrackerBody');
-          if (trackerBody && !trackerBody.classList.contains('hidden')) {
-            launchPageConfetti();
-          }
+          launchPageConfetti();
         }
       } else if (banner && !latestEarned) {
         banner.classList.add('hidden');
