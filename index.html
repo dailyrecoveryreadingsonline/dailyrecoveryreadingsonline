@@ -511,6 +511,13 @@
             <span>Install App</span>
           </button>
 
+          <!-- Mobile Refresh Readings Button -->
+          <button type="button" id="mobileRefreshReadingsBtn" onclick="refreshAllReadingsNow()" title="Refresh today's readings" aria-label="Refresh today's readings" class="sm:hidden inline-flex items-center justify-center p-2 min-h-[34px] min-w-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--accent)] hover:opacity-85 transition-opacity cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
           <!-- Mobile Print Button (Top Row, Right of Install App) -->
           <button type="button" onclick="window.print()" title="Print readings" class="sm:hidden inline-flex items-center justify-center p-2 min-h-[34px] min-w-[34px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -638,6 +645,14 @@
           <button type="button" onclick="adjustFontSize(-1)" title="Smaller text" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A-</button>
           <button type="button" onclick="adjustFontSize(1)" title="Larger text" class="px-2 sm:px-2.5 py-1.5 min-h-[32px] rounded-lg text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">A+</button>
         </div>
+
+        <!-- Desktop Refresh Readings Button -->
+        <button type="button" id="desktopRefreshReadingsBtn" onclick="refreshAllReadingsNow()" title="Refresh today's readings" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[36px] rounded-xl text-xs font-medium surface-subtle text-[var(--accent)] hover:opacity-85 transition-opacity cursor-pointer shrink-0">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh</span>
+        </button>
 
         <!-- Desktop Print Button -->
         <button type="button" onclick="window.print()" title="Print readings" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[36px] rounded-xl text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
@@ -1090,7 +1105,29 @@
         </div>
       </article>
 
-      <!-- Card 5: Daily Readings Summary (Collapsed/Hidden on Initial Page Load) -->
+      <!-- Card 5: Grapevine Daily Quote Direct Link -->
+      <article class="surface-card rounded-2xl p-4 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-reading text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Grapevine Daily Quote</h2>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">Read today’s daily quote directly on the official Grapevine website.</p>
+          </div>
+          <a
+            href="https://www.aagrapevine.org/#quote-of-the-day"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-opacity hover:opacity-90 shrink-0"
+            style="background-color: var(--accent); color: #FFFFFF;"
+          >
+            <span>Open Grapevine Daily Quote</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 6: Daily Readings Summary (Collapsed/Hidden on Initial Page Load) -->
       <article class="surface-card rounded-2xl p-4 sm:p-8">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div>
@@ -1104,12 +1141,6 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
                 <span>Listen</span>
-              </button>
-              <button type="button" onclick="regenerateDailySummaryNow()" title="Regenerate today's summary from current readings" class="inline-flex items-center justify-center gap-1 p-2 sm:px-2.5 sm:py-1.5 min-h-[34px] min-w-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
-                <svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span class="hidden sm:inline">Refresh</span>
               </button>
               <button type="button" id="saveBtn-summary" onclick="toggleSaveReadingCard('summary')" title="Save summary" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-medium surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1695,11 +1726,11 @@
     const AA_SOURCE_URL = 'https://www.aahappyhour.com/aa-daily-readings/';
     const JFT_SOURCE_URL = 'https://jft.na.org/';
     const JFT_FALLBACK_URL = 'https://www.jftna.org/jft/';
-    const CACHE_PREFIX = 'recovery_readings_cache_v40_';
-    const OVERRIDE_PREFIX = 'recovery_readings_override_v40_';
+    const CACHE_PREFIX = 'recovery_readings_cache_v46_';
+    const OVERRIDE_PREFIX = 'recovery_readings_override_v46_';
     const SAVED_CARDS_KEY = 'recovery_saved_cards_v1';
     const SAVED_QUOTES_KEY = 'recovery_saved_quotes_v1';
-    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v16_';
+    const SUMMARY_CACHE_PREFIX = 'recovery_daily_summary_v21_';
     const SHARED_SUMMARY_BUCKET = '9xK4mP7vQ2nL8wR5tY3zB6';
     const THEME_PREF_KEY = 'recovery_theme_preference_v1';
     const SOBRIETY_STORAGE_KEY = 'recovery_sobriety_tracker_v1';
@@ -3287,7 +3318,7 @@
           .then((html) => validatorFn(htmlToOrderedLines(html))),
         fetchTextViaProxy(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, false, 10000)
           .then((html) => validatorFn(htmlToOrderedLines(html))),
-        fetchTextViaProxy(`https://r.jina.ai/http://${strippedUrl}`, false, 11000)
+        fetchTextViaProxy(`https://r.jina.ai/https://${strippedUrl}`, false, 12000)
           .then((md) => validatorFn(markdownToOrderedLines(md)))
       ];
 
@@ -3337,26 +3368,27 @@
     }
 
     function parseJftLines(lines) {
-      const filtered = [];
-      let started = false;
-      for (const line of lines) {
-        if (!started) {
-          if (/^(?:Just for Today|Copyright|Narcotics Anonymous|World Service Office|Subscribe|Email|Home|Menu|Search)/i.test(line)) {
-            continue;
-          }
-          started = true;
+      const startIdx = lines.findIndex((l) => /Just\s+for\s+Today/i.test(l) && l.length < 95);
+      const slice = startIdx !== -1 ? lines.slice(startIdx + 1) : lines;
+      const collected = [];
+
+      for (const line of slice) {
+        if (/^(?:Share this|Like this|Related|Leave a Reply|Navigation|Previous|Next|Categories|Tags|Copyright|Privacy Policy|Subscribe|Donate|Menu|Search)/i.test(line)) {
+          if (collected.length) break;
+          continue;
         }
-        if (/^(?:Copyright|Narcotics Anonymous World Services|Subscribe|Unsubscribe|JFT Archive|Daily Meditation)/i.test(line)) {
+        if (line.length > 2) {
+          collected.push(line);
+        }
+        if (/^Just\s+for\s+Today\s*:/i.test(line) && collected.length >= 3) {
           break;
         }
-        if (line.length > 2 && filtered[filtered.length - 1] !== line) {
-          filtered.push(line);
-        }
+        if (collected.length >= 16) break;
       }
 
-      const items = normalizeTextToItems(filtered.slice(0, 22), 'jft');
-      if (items.length < 2) {
-        throw new Error('No JFT content matched');
+      const items = normalizeTextToItems(collected, 'jft');
+      if (!items.length) {
+        throw new Error('No JFT lines matched');
       }
       return items;
     }
@@ -3395,15 +3427,22 @@
       const aaData = aaResult.status === 'fulfilled' ? aaResult.value : { tfh: [], dr: [], absi: [] };
       const jftData = jftResult.status === 'fulfilled' ? jftResult.value : [];
 
+      const fallbackMsg = (name) => [{ type: 'paragraph', text: `${name} could not be reached right now. Please refresh in a moment to try again.` }];
+
       currentReadings = {
-        tfh: aaData.tfh.length ? aaData.tfh : [{ type: 'paragraph', text: 'Today’s Twenty-Four Hours a Day reading could not be reached right now. Please check your connection and refresh.' }],
-        dr: aaData.dr.length ? aaData.dr : [{ type: 'paragraph', text: 'Today’s Daily Reflections reading could not be reached right now. Please check your connection and refresh.' }],
-        absi: aaData.absi.length ? aaData.absi : [{ type: 'paragraph', text: 'Today’s As Bill Sees It reading could not be reached right now. Please check your connection and refresh.' }],
-        jft: jftData.length ? jftData : [{ type: 'paragraph', text: 'Today’s Just for Today reading could not be reached right now. Please check your connection and refresh.' }],
+        tfh: aaData.tfh && aaData.tfh.length ? aaData.tfh : fallbackMsg('Twenty-Four Hours a Day'),
+        dr: aaData.dr && aaData.dr.length ? aaData.dr : fallbackMsg('Daily Reflections'),
+        absi: aaData.absi && aaData.absi.length ? aaData.absi : fallbackMsg('As Bill Sees It'),
+        jft: jftData && jftData.length ? jftData : fallbackMsg('Just for Today'),
         summary: []
       };
 
-      if (aaData.tfh.length && aaData.dr.length && aaData.absi.length && jftData.length) {
+      CANONICAL_ORDER.forEach((k) => {
+        renderReadingItems(CARD_META[k].bodyId, currentReadings[k]);
+        updateSaveReadingButtonState(k);
+      });
+
+      if (hasAllFourReadingsLoaded(currentReadings)) {
         try {
           localStorage.setItem(cacheKey, JSON.stringify({
             tfh: currentReadings.tfh,
@@ -3414,34 +3453,24 @@
         } catch (e) {}
       }
 
-      CANONICAL_ORDER.forEach((k) => {
-        renderReadingItems(CARD_META[k].bodyId, currentReadings[k]);
-        updateSaveReadingButtonState(k);
-      });
-
       generateOrLoadDailySummary(dateKey);
-    }
-
-    function computeReadingsFingerprint(readings) {
-      const combined = CANONICAL_ORDER.map((k) => {
-        const items = (readings && readings[k]) || [];
-        return `${k}:` + items.map((i) => String(i.text || '').trim()).join('|');
-      }).join('||');
-      let hash = 2166136261;
-      for (let i = 0; i < combined.length; i++) {
-        hash ^= combined.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return `${combined.length}_${(hash >>> 0).toString(36)}`;
     }
 
     function hasAllFourReadingsLoaded(readings) {
       return CANONICAL_ORDER.every((k) => {
-        const items = (readings && readings[k]) || [];
-        if (!items.length) return false;
-        const text = items.map((i) => i.text || '').join(' ');
-        return !/could not be reached right now/i.test(text);
+        const arr = readings && readings[k];
+        return Array.isArray(arr) && arr.length > 0 && !arr.some((i) => /could not be reached right now/i.test(i.text || ''));
       });
+    }
+
+    function computeReadingsFingerprint(readings) {
+      const joined = CANONICAL_ORDER.map((k) => (readings[k] || []).map((i) => i.text).join(' ')).join('|');
+      let hash = 2166136261;
+      for (let i = 0; i < joined.length; i++) {
+        hash ^= joined.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
     }
 
     async function fetchSharedDailySummary(dateKey, expectedFingerprint) {
@@ -3544,7 +3573,11 @@
           noun: 'humble surrender',
           tension: 'the exhausting impulse to force outcomes on our own terms',
           invitation: 'loosening our grip and trusting a wisdom larger than our own plans',
-          question: 'Where are you still gripping tightly to an outcome that peace is asking you to release?'
+          questions: [
+            'Where are you still gripping tightly to an outcome that peace is asking you to release today?',
+            'If you stopped trying to manage one uncertain situation right now, what relief might follow?',
+            'What part of your day becomes lighter when you trade self-will for willingness?'
+          ]
         },
         {
           id: 'fear_trust',
@@ -3552,7 +3585,11 @@
           noun: 'courageous trust',
           tension: 'the quiet anxieties that tempt us to shrink back or self-protect',
           invitation: 'stepping forward in faith even when the whole path ahead is not yet visible',
-          question: 'What would change today if you answered your loudest fear with quiet trust instead of control?'
+          questions: [
+            'What would change today if you answered your loudest fear with quiet trust instead of control?',
+            'Where is anxiety asking you to prepare for a future that has not arrived yet?',
+            'What single courageous step feels possible today even if uncertainty stays in the room?'
+          ]
         },
         {
           id: 'grace_forgiveness',
@@ -3560,7 +3597,11 @@
           noun: 'patient grace',
           tension: 'old resentments and harsh judgments toward ourselves or others',
           invitation: 'choosing understanding and goodwill over keeping score',
-          question: 'Who in your life—including yourself—could use the same patience and grace you hope to receive today?'
+          questions: [
+            'Who in your life—including yourself—could use the same patience and grace you hope to receive today?',
+            'What resentment softens when you look at it through curiosity instead of keeping score?',
+            'How might today feel different if you met one frustrating moment with quiet kindness first?'
+          ]
         },
         {
           id: 'spiritual_contact',
@@ -3568,7 +3609,11 @@
           noun: 'conscious spiritual contact',
           tension: 'the inner noise and hurry that drown out deeper guidance',
           invitation: 'pausing long enough in stillness to listen before we react',
-          question: 'When the day grows noisy, how will you create a quiet pause to reconnect with your Higher Power?'
+          questions: [
+            'When the day grows noisy, how will you create a quiet pause to reconnect with your Higher Power?',
+            'Before you answer the next demand on your time, what might stillness reveal to you?',
+            'Where in your routine today can you make room for a moment of unhurried listening?'
+          ]
         },
         {
           id: 'honesty_humility',
@@ -3576,7 +3621,11 @@
           noun: 'rigorous honesty',
           tension: 'the subtle disguises of pride, rationalization, and self-justification',
           invitation: 'seeing ourselves clearly without shame and making things right promptly',
-          question: 'What small truth are you being invited to face honestly today before it grows heavier?'
+          questions: [
+            'What small truth are you being invited to face honestly today before it grows heavier?',
+            'Where could humility turn a defensive moment into a genuine opportunity for growth?',
+            'Is there one quiet admission or amends that would clear your mind before tonight?'
+          ]
         },
         {
           id: 'service_fellowship',
@@ -3584,7 +3633,11 @@
           noun: 'selfless service',
           tension: 'the isolation of staying trapped inside our own thoughts',
           invitation: 'discovering freedom and purpose by showing up for someone else',
-          question: 'Whose burden could become a little lighter today simply because you chose to reach out and listen?'
+          questions: [
+            'Whose burden could become a little lighter today simply because you chose to reach out and listen?',
+            'When your thoughts turn inward today, who is one person you could genuinely check on?',
+            'How might stepping into service shift your perspective on what feels heavy right now?'
+          ]
         },
         {
           id: 'gratitude_present',
@@ -3592,7 +3645,11 @@
           noun: 'grounded gratitude',
           tension: 'regret over yesterday or worry borrowed from tomorrow',
           invitation: 'receiving the quiet gifts already waiting inside this single twenty-four-hour day',
-          question: 'If you measured today solely by the grace already in front of you, what would you give thanks for right now?'
+          questions: [
+            'If you measured today solely by the grace already in front of you, what would you give thanks for right now?',
+            'What ordinary blessing in today’s twenty-four hours deserves your full attention?',
+            'Which worry about tomorrow can wait while you stay rooted in what is good today?'
+          ]
         }
       ];
 
@@ -3606,6 +3663,10 @@
           .filter((entry) => entry.score > 0)
           .sort((a, b) => b.score - a.score);
       };
+
+      const seedStr = `${activeDateKey}:${drTitle}:${absiTitle}:${jftTitle}:${computeReadingsFingerprint(readings)}`;
+      const seed = dateKeyToDeterministicSeed(seedStr);
+      const pick = (arr, offset = 0) => arr[(seed + offset) % arr.length];
 
       const overallScores = scoreTextThemes([
         ...tfhAllParas,
@@ -3626,31 +3687,81 @@
       const jftTop = scoreTextThemes([jftTitle, ...jftParas].join(' '))[0]?.theme || secondary;
 
       const titleMention = [drTitle, absiTitle, jftTitle].filter(Boolean);
-      const openingSentence = titleMention.length >= 2
-        ? `Across today’s reflections—from "${titleMention[0]}" to "${titleMention[1]}"—a single spiritual current runs quietly beneath every page: the movement from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`
-        : `Read together as a single conversation, today’s four meditations trace a clear inward journey from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`;
+      const openingOptions = titleMention.length >= 2
+        ? [
+            `Across today’s reflections—from "${titleMention[0]}" to "${titleMention[1]}"—a single spiritual current runs beneath every page: the shift from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`,
+            `Reading "${titleMention[0]}" alongside "${titleMention[1]}" reveals a steady morning arc, inviting us out of ${primary.tension} and into ${primary.noun}.`,
+            `Today’s pages speak in one voice across "${titleMention[0]}" and "${titleMention[1]}": peace returns the moment we trade ${primary.tension} for ${primary.noun} and ${secondary.noun}.`
+          ]
+        : [
+            `Read together as a single conversation, today’s meditations trace an inward journey from ${primary.tension} toward ${primary.noun} and ${secondary.noun}.`,
+            `Side by side, today’s four reflections highlight a quiet turning point: moving beyond ${primary.tension} into ${primary.noun}.`,
+            `A unified thread ties this morning’s readings together, gently redirecting our focus from ${primary.tension} toward ${secondary.noun}.`
+          ];
 
-      const tfhSentence = `Twenty-Four Hours a Day opens the morning by centering our thoughts, meditation, and prayer on ${tfhTop.noun}, reminding us that genuine strength begins when we practice ${tfhTop.invitation}.`;
+      const tfhOptions = [
+        `Twenty-Four Hours a Day opens the morning by centering our thoughts, meditation, and prayer on ${tfhTop.noun}, reminding us that genuine strength begins with ${tfhTop.invitation}.`,
+        `In Twenty-Four Hours a Day, the Thought, Meditation, and Prayer align around ${tfhTop.noun}, grounding our day in ${tfhTop.invitation}.`,
+        `Twenty-Four Hours a Day sets the tone early, pointing our prayers and quiet reflection toward ${tfhTop.noun} rather than ${tfhTop.tension}.`
+      ];
 
-      const drSentence = drTitle
-        ? `Daily Reflections builds on that foundation in "${drTitle}," illustrating how ${drTop.noun} reshapes the way we meet everyday challenges rather than trying to outrun them.`
-        : `Daily Reflections deepens that insight, showing how ${drTop.noun} transforms the way we meet everyday challenges rather than trying to outrun them.`;
+      const drOptions = drTitle
+        ? [
+            `Daily Reflections builds on that foundation in "${drTitle}," illustrating how ${drTop.noun} reshapes the way we meet everyday challenges.`,
+            `Through "${drTitle}," Daily Reflections brings ${drTop.noun} down to earth, showing how it steadies us when life feels demanding.`,
+            `"${drTitle}" in Daily Reflections deepens this insight by inviting us to practice ${drTop.invitation} right where we are.`
+          ]
+        : [
+            `Daily Reflections deepens that insight, showing how ${drTop.noun} transforms the way we meet everyday challenges.`,
+            `Building on that foundation, Daily Reflections invites us to meet the day through ${drTop.invitation}.`
+          ];
 
-      const absiSentence = absiTitle
-        ? `In "${absiTitle}," As Bill Sees It widens the lens with hard-won perspective, pointing out that lasting growth rarely comes from ${absiTop.tension}, but from ${absiTop.invitation}.`
-        : `As Bill Sees It widens the lens with seasoned perspective, reminding us that lasting growth rarely comes from ${absiTop.tension}, but from ${absiTop.invitation}.`;
+      const absiOptions = absiTitle
+        ? [
+            `In "${absiTitle}," As Bill Sees It widens the lens with seasoned perspective, showing that lasting growth comes from ${absiTop.invitation} rather than ${absiTop.tension}.`,
+            `As Bill Sees It echoes that wisdom in "${absiTitle}," gently reminding us that ${absiTop.noun} grows strongest when we release ${absiTop.tension}.`,
+            `With candid clarity, "${absiTitle}" in As Bill Sees It reframes the struggle, pointing directly toward ${absiTop.invitation}.`
+          ]
+        : [
+            `As Bill Sees It widens the lens with seasoned perspective, reminding us that lasting growth comes from ${absiTop.invitation}.`,
+            `With candid clarity, As Bill Sees It reinforces how ${absiTop.noun} frees us from ${absiTop.tension}.`
+          ];
 
-      const jftSentence = jftTitle
-        ? `Finally, Just for Today gathers all of these threads into the practical reality of "${jftTitle}," anchoring our commitment to live out ${jftTop.noun} one steady choice at a time.`
-        : `Finally, Just for Today gathers all of these threads into the practical reality of the next twenty-four hours, anchoring our commitment to live out ${jftTop.noun} one steady choice at a time.`;
+      const jftOptions = jftTitle
+        ? [
+            `Just for Today adds a grounded daily focus in "${jftTitle}," translating these principles into a commitment to ${jftTop.noun} one choice at a time.`,
+            `In "${jftTitle}," Just for Today offers a practical anchor for the next twenty-four hours, rooting us in ${jftTop.invitation}.`,
+            `Just for Today complements the morning in "${jftTitle}," bringing ${jftTop.noun} into the concrete decisions directly in front of us.`
+          ]
+        : [
+            `Just for Today adds a grounded daily focus, translating these principles into a commitment to ${jftTop.noun} one choice at a time.`,
+            `Just for Today offers a practical anchor for the next twenty-four hours, rooting us in ${jftTop.invitation}.`
+          ];
+
+      const unifyingOptions = [
+        `Taken together, all four readings weave into a single steady rhythm: turning away from ${primary.tension}, embracing ${primary.noun} in our inner life, and carrying ${secondary.noun} into the reality of today.`,
+        `Woven side by side, all four reflections offer one clear invitation—to lay down ${primary.tension} and walk through today guided by ${primary.noun} and ${secondary.noun}.`,
+        `Together, these four readings form a balanced blueprint for the day: pause, choose ${primary.noun} over ${primary.tension}, and let ${secondary.noun} shape how we show up.`
+      ];
+
+      const focusTitle = jftTitle || drTitle || absiTitle;
+      const tailoredQuestions = focusTitle
+        ? [
+            `Holding "${focusTitle}" in mind alongside today’s other three readings, where can you practice ${primary.noun} in one real moment today?`,
+            `As you carry "${focusTitle}" and today’s shared theme of ${secondary.noun} forward, what is one habit of ${primary.tension} you are ready to set down?`,
+            ...primary.questions,
+            ...secondary.questions
+          ]
+        : [...primary.questions, ...secondary.questions];
 
       const fullParagraph = [
-        openingSentence,
-        tfhSentence,
-        drSentence,
-        absiSentence,
-        jftSentence,
-        primary.question
+        pick(openingOptions, 1),
+        pick(tfhOptions, 2),
+        pick(drOptions, 3),
+        pick(absiOptions, 4),
+        pick(jftOptions, 5),
+        pick(unifyingOptions, 6),
+        pick(tailoredQuestions, 7)
       ].join(' ');
 
       return [
@@ -3830,6 +3941,28 @@
       }
       generateOrLoadDailySummary(activeDateKey, true);
       showToast('Daily summary refreshed');
+    }
+
+    async function refreshAllReadingsNow() {
+      const mobileIcon = document.querySelector('#mobileRefreshReadingsBtn svg');
+      const desktopIcon = document.querySelector('#desktopRefreshReadingsBtn svg');
+      if (mobileIcon) mobileIcon.classList.add('animate-spin');
+      if (desktopIcon) desktopIcon.classList.add('animate-spin');
+
+      try {
+        updateTodayHeader();
+        localStorage.removeItem(CACHE_PREFIX + activeDateKey);
+        localStorage.removeItem(SUMMARY_CACHE_PREFIX + activeDateKey);
+      } catch (e) {}
+
+      showToast("Refreshing today's readings...");
+      try {
+        await loadAllReadingsForDate(activeDateKey, true);
+        showToast("Today's readings refreshed");
+      } finally {
+        if (mobileIcon) mobileIcon.classList.remove('animate-spin');
+        if (desktopIcon) desktopIcon.classList.remove('animate-spin');
+      }
     }
 
     function getReadingPlainText(cardKey) {
