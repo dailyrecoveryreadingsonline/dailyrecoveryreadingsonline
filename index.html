@@ -3365,22 +3365,33 @@
     }
 
     function parseJftLines(lines) {
-      const startIdx = lines.findIndex((l) => /Just\s+for\s+Today/i.test(l) && l.length < 95);
-      const slice = startIdx !== -1 ? lines.slice(startIdx + 1) : lines;
+      // Find the reading start using either the explicit "Just for Today" heading,
+      // a "Page ###" line (e.g., "Page 374"), or a standalone Month Day, Year header.
+      const dateHeaderRegex = new RegExp(`^${MONTH_PATTERN}\\s+\\d{1,2}(?:,\\s*\\d{4})?$`, 'i');
+      let startIdx = lines.findIndex((l) => /^Just\s+for\s+Today$/i.test(l.trim()));
+      if (startIdx === -1) {
+        startIdx = lines.findIndex((l) => dateHeaderRegex.test(l.trim()));
+      }
+      if (startIdx === -1) {
+        const pageIdx = lines.findIndex((l) => /^Page\s+\d+\b/i.test(l.trim()));
+        if (pageIdx > 0) startIdx = pageIdx - 1;
+      }
+
+      const slice = startIdx !== -1 ? lines.slice(startIdx + (dateHeaderRegex.test((lines[startIdx] || '').trim()) || /^Just\s+for\s+Today$/i.test((lines[startIdx] || '').trim()) ? 1 : 0)) : lines;
       const collected = [];
 
       for (const line of slice) {
-        if (/^(?:Share this|Like this|Related|Leave a Reply|Navigation|Previous|Next|Categories|Tags|Copyright|Privacy Policy|Subscribe|Donate|Menu|Search)/i.test(line)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.length <= 1) continue;
+        if (/^(?:Share this|Like this|Related|Leave a Reply|Navigation|Previous|Next|Categories|Tags|Copyright|Privacy Policy|Subscribe|Donate|Menu|Search|jft\.na\.org)/i.test(trimmed)) {
           if (collected.length) break;
           continue;
         }
-        if (line.length > 2) {
-          collected.push(line);
-        }
-        if (/^Just\s+for\s+Today\s*:/i.test(line) && collected.length >= 3) {
+        collected.push(trimmed);
+        if (/^Just\s+for\s+Today\s*:/i.test(trimmed) && collected.length >= 3) {
           break;
         }
-        if (collected.length >= 16) break;
+        if (collected.length >= 20) break;
       }
 
       const items = normalizeTextToItems(collected, 'jft');
@@ -3417,6 +3428,7 @@
         fetchLinesFromUrl(AA_SOURCE_URL, parseAaHappyHourLines),
         Promise.any([
           fetchLinesFromUrl(JFT_SOURCE_URL, parseJftLines),
+          fetchLinesFromUrl(`${JFT_SOURCE_URL}?d=${encodeURIComponent(dateKey)}`, parseJftLines),
           fetchLinesFromUrl(JFT_FALLBACK_URL, parseJftLines)
         ])
       ]);
