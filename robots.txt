@@ -5,4 +5,4 @@ User-agent: *
 Allow: /
 
 # Point search engines to the XML sitemap
-Sitemap: https://dailyrecoveryreadings.com/sitemap.xml
+Sitemap: https://dailyrecoveryreadings.online/sitemap.xml
