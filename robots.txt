@@ -1,0 +1,8 @@
+# Robots.txt for Daily Recovery Readings
+# Allows all search engines to crawl and index the app
+
+User-agent: *
+Allow: /
+
+# Point search engines to the XML sitemap
+Sitemap: https://dailyrecoveryreadings.com/sitemap.xml
