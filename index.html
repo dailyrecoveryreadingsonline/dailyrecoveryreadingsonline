@@ -44,9 +44,9 @@
   <meta name="theme-color" content="#0369A1" />
   <link id="dynamicWebManifest" rel="manifest" href="" />
   <!-- Cross-Browser Sunrise Favicon & High-Res PWA App Icons -->
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <script>
     (function () {
       function renderSunrisePng(size) {
@@ -186,13 +186,13 @@
       }
     })();
   </script>
-  <!-- Google Fonts: Inter, Lora & Merriweather -->
+  <!-- Google Fonts: Inter, Lora & Merriweather (loaded asynchronously) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-<noscript>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-</noscript>
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  </noscript>
   <style>
     /* Theme CSS Custom Properties */
     :root,
@@ -1703,33 +1703,24 @@
       </form>
     </section>
 
-   <footer class="max-w-3xl mx-auto w-full px-4 pt-2 pb-6 text-center text-xs leading-relaxed text-[var(--text-muted)]">
+    <!-- Footer: Companion Apps & Read Our Book Buttons + Static About Paragraph -->
+    <footer class="max-w-3xl mx-auto w-full px-4 pt-2 pb-6 text-center text-xs leading-relaxed text-[var(--text-muted)]">
       <div class="no-print flex flex-wrap items-center justify-center gap-2.5 mb-4">
-        <!-- Companion App Button: Big Book Sponsorship Workstation -->
-        <a
-          href="https://stepwork.online/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded-xl text-xs font-semibold surface-subtle text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        <button
+          type="button"
+          onclick="openCompanionAppsModal()"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          <span>Big Book Sponsorship Workstation</span>
-        </a>
+          Companion Apps
+        </button>
 
-        <!-- Official Big Book / Literature Link Button -->
-        <a
-          href="https://www.aa.org/the-big-book"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded-xl text-xs font-semibold surface-subtle text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        <button
+          type="button"
+          onclick="openBookLinksModal()"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-          <span>Read the Big Book</span>
-        </a>
+          Read Our Book
+        </button>
       </div>
 
       <p>
@@ -1741,7 +1732,7 @@
         gratitude journal saved locally on your device.
       </p>
     </footer>
-    
+
   </main>
 
   <!-- Mobile-Only iOS 2-Step Add-to-Home-Screen Guide Modal -->
@@ -1784,6 +1775,11 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Shared Theme-Aware Modal Backdrop (Companion Apps, Read Our Book, External Link Prompt) -->
+  <div id="appModalBackdrop" onclick="if (event.target === this) closeModal()" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div id="appModalCard" role="dialog" aria-modal="true" class="surface-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)]"></div>
   </div>
 
   <script>
@@ -3432,7 +3428,6 @@
     }
 
     function parseJftLines(lines) {
-      // Find the reading start using "Page ###" (e.g., "Page 374"), "Just for Today", or a Month Day, Year header.
       const dateHeaderRegex = new RegExp(`^${MONTH_PATTERN}\\s+\\d{1,2}(?:,\\s*\\d{4})?$`, 'i');
       let startIdx = lines.findIndex((l) => /^Page\s+\d+\b/i.test(l.trim()));
       if (startIdx > 0) {
@@ -4614,6 +4609,120 @@
         if (msgEl) msgEl.value = '';
       }
       showToast('Message received — thank you!');
+    }
+
+    // =========================================================================
+    // 10A. FOOTER COMPANION APPS & BOOK MODALS
+    // =========================================================================
+    function openModal(innerHtml) {
+      const backdrop = document.getElementById('appModalBackdrop');
+      const card = document.getElementById('appModalCard');
+      if (!backdrop || !card) return;
+      card.innerHTML = innerHtml;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('appModalBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function openCompanionAppsModal() {
+      openModal(`
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-color)]">
+          <h3 class="font-serif-reading text-lg font-semibold text-[var(--text-primary)]">Helpful Companion Apps</h3>
+          <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+            Close
+          </button>
+        </div>
+        <div class="space-y-3">
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Looking for more free recovery resources? Explore our other tools.
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onclick="openExternalLinkPrompt('https://stepwork.online/', 'Big Book Sponsorship Workstation')"
+              class="flex-1 min-w-[160px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              Big Book Sponsorship Workstation
+            </button>
+            <span
+              aria-disabled="true"
+              class="flex-1 min-w-[160px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-muted)] opacity-65 cursor-default"
+            >
+              Amends Helper (Coming Soon!)
+            </span>
+          </div>
+        </div>
+      `);
+    }
+
+    function openBookLinksModal() {
+      openModal(`
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-color)]">
+          <h3 class="font-serif-reading text-lg font-semibold text-[var(--text-primary)]">The Blank Page Companion</h3>
+          <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+            Close
+          </button>
+        </div>
+        <div class="space-y-3">
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Written to walk alongside the Big Book, this personal companion guide offers thoughtful space for reflection, notes, and working the steps at your own pace.
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <span
+              aria-disabled="true"
+              class="flex-1 min-w-[160px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-muted)] opacity-65 cursor-default"
+            >
+              Order Print Edition (Coming Soon!)
+            </span>
+            <span
+              aria-disabled="true"
+              class="flex-1 min-w-[160px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-muted)] opacity-65 cursor-default"
+            >
+              Digital Edition (eBook) (Coming Soon!)
+            </span>
+          </div>
+        </div>
+      `);
+    }
+
+    function openExternalLinkPrompt(url, label) {
+      const safeLabel = escapeHtml(label || url);
+      const safeUrl = escapeHtml(url);
+      openModal(`
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-color)]">
+          <h3 class="font-serif-reading text-lg font-semibold text-[var(--text-primary)]">Open ${safeLabel}</h3>
+          <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">
+            Cancel
+          </button>
+        </div>
+        <div class="space-y-3">
+          <p class="text-xs sm:text-sm text-[var(--text-muted)]">
+            Would you like to open <strong class="text-[var(--text-primary)]">${safeLabel}</strong> in a new tab or in the same tab?
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <a
+              href="${safeUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="closeModal()"
+              class="flex-1 min-w-[150px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold text-white hover:opacity-90 transition-opacity"
+              style="background-color: var(--accent);"
+            >
+              Open in New Tab
+            </a>
+            <a
+              href="${safeUrl}"
+              target="_self"
+              class="flex-1 min-w-[150px] inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-semibold surface-subtle border border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+            >
+              Open in Same Tab
+            </a>
+          </div>
+        </div>
+      `);
     }
 
     // =========================================================================
